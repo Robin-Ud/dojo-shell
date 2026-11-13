@@ -324,13 +324,17 @@ compila() {  # roda o latexmk do zero; se não compilar, mostra o primeiro erro 
   timeout 60 latexmk -g -pdf -interaction=nonstopmode -halt-on-error -file-line-error "$t" >/dev/null 2>&1 \
     || falha "não compila: $(grep -m1 -E '^[^ :]+:[0-9]+: |^!' "$b.log" 2>/dev/null || echo "veja o $b.log")"
   PDF="$b.pdf"; LOG="$b.log"; AUX="$b.aux"; FLS="$b.fls"; }
-# o texto do PDF numa linha só: acento composto (o pdftotext solta "a" + acento separado),
-# palavra hifenizada na quebra junta de novo, ligaduras desfeitas (ﬁ → fi)
+# o texto do PDF numa linha só: acento composto (o pdftotext solta "a" + acento separado, e o
+# í vem como ı sem pingo + acento, que o NFC sozinho não junta) e
+# ligaduras desfeitas (ﬁ → fi). Hífen entre letras some dos DOIS lados da comparação: na
+# quebra de linha não dá pra saber se "sexta-" + "feira" era hifenização ou hífen de verdade.
+_sem_hifen() { sed -E 's/([^ ])- ([^ ])/\1\2/g; s/([^ ])-([^ ])/\1\2/g'; }
 _pdftxt() { pdftotext -enc UTF-8 "${PDF:-${TEX%.tex}.pdf}" - 2>/dev/null \
-  | python3 -c 'import sys, unicodedata; sys.stdout.write(unicodedata.normalize("NFC", sys.stdin.read()))' \
-  | tr -s ' \t\n\f' ' ' | sed -E 's/([[:alpha:]])- ([[:lower:]])/\1\2/g; s/ﬁ/fi/g; s/ﬂ/fl/g; s/ﬀ/ff/g'; }
-no_pdf() { _pdftxt | grep -qF -- "$(norm "$1")" || falha "${2:-o PDF não mostra: $1}"; }
-fora_do_pdf() { _pdftxt | grep -qF -- "$(norm "$1")" && falha "${2:-o PDF ainda mostra: $1}"; return 0; }
+  | python3 -c 'import sys, re, unicodedata; t = re.sub("ı(?=[\u0300-\u036f])", "i", sys.stdin.read())
+sys.stdout.write(unicodedata.normalize("NFC", t))' \
+  | tr -s ' \t\n\f' ' ' | sed 's/ﬁ/fi/g; s/ﬂ/fl/g; s/ﬀ/ff/g' | _sem_hifen; }
+no_pdf() { _pdftxt | grep -qF -- "$(norm "$1" | _sem_hifen)" || falha "${2:-o PDF não mostra: $1}"; }
+fora_do_pdf() { _pdftxt | grep -qF -- "$(norm "$1" | _sem_hifen)" && falha "${2:-o PDF ainda mostra: $1}"; return 0; }
 _tex() { sed -E 's/(^|[^\\])%.*$/\1/' "${1:-$TEX}"; }  # o .tex sem os comentários
 usou_tex() { _tex | grep -qE -- "$1" || falha "${2:-o .tex não usa $1}"; }
 nao_usou_tex() { _tex | grep -qE -- "$1" && falha "${2:-o .tex ainda usa $1}"; return 0; }

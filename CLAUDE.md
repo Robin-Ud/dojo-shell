@@ -128,8 +128,8 @@ Item é pergunta se o check chama `resp*`.
   (leitor de PDF e VS Code abrem com a home real; senão o code criaria `.vscode` na arena).
 - Setup: `alvo <<'EOF' … EOF` compila o objetivo **fora** da arena e deixa só `objetivo.pdf`.
 - Check: `compila` primeiro (`latexmk -g`, falha com a linha `main.tex:N:` do log; define
-  `$PDF $LOG $AUX $FLS`), aí `no_pdf`/`fora_do_pdf` (pdftotext numa linha, hifenização e
-  ligaduras desfeitas), `usou_tex`/`nao_usou_tex` (regex no .tex sem `%`), `secao section "T" [sem]`
+  `$PDF $LOG $AUX $FLS`), aí `no_pdf`/`fora_do_pdf` (pdftotext numa linha, em NFC com o ı+acento virando í, sem
+  ligadura, e hífen entre letras ignorado dos dois lados: "sexta-" na quebra pode ser hífen de verdade), `usou_tex`/`nao_usou_tex` (regex no .tex sem `%`), `secao section "T" [sem]`
   (o `\contentsline` do .aux, que sai em UTF-8 puro), `paragrafos N`, `papel a4|letter`,
   `carregou ARQ` (o .fls, que não quebra linha como o .log), `sem_aviso [regex]`.
 - O TeX Live do Fedora já sai em A4: puzzle de papel começa com `letterpaper` explícito.
