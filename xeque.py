@@ -660,9 +660,14 @@ def proxima_licao(licoes: list[dict], hist: list[dict]) -> dict | None:
 
 # --- trilhas: nativo (o shell, PATH por etapa) e sistema (a máquina, tudo à vista) ---
 
+# onde cada trilha guarda, no configs.json, as etapas e a regra de desbloqueio
+TRILHA_CHAVES = {'nativo': ('trilha', 'desbloqueio'),
+                 'sistema': ('trilha_sistema', 'desbloqueio_sistema')}
+
 def trilha_cfg(cfg: dict, t: str) -> tuple[list[dict], dict]:
     """As etapas e a regra de desbloqueio de cada trilha."""
-    return (cfg['trilha'], cfg['desbloqueio']) if t == 'nativo' else (cfg['trilha_sistema'], cfg['desbloqueio_sistema'])
+    etapas, regra = TRILHA_CHAVES[t]
+    return cfg[etapas], cfg[regra]
 
 def cmds_ate(cfg: dict, n: int) -> list[str]:
     """O PATH da etapa n: tudo que as etapas 1..n desbloquearam."""
