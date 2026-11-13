@@ -137,7 +137,7 @@ assert x.carregar_itens(c, "licoes") == x.parse_itens("licoes.md")   # sem tema/
 rm -rf pessoal/tema pessoal/configs.json
 
 # instalação antiga: estado solto na raiz e configs.local.json → vai tudo pra pessoal/ sem sobrescrever
-mkdir -p mig/tema && cp xeque.py configs.json licoes.md puzzles.md nativo.md fichas.md sistema.md fichas_sistema.md mig/
+mkdir -p mig/tema && cp xeque.py configs.json licoes.md puzzles.md nativo.md fichas.md sistema.md fichas_sistema.md latex.md fichas_latex.md curiosidades.md mig/
 cp pessoal/historico.csv mig/ && echo cd > mig/fichas_lidas.txt
 printf '{"tema": "tema", "rating_inicial": 900}\n' > mig/configs.local.json
 mkdir -p mig/pessoal && echo ls > mig/pessoal/fichas_lidas.txt
@@ -211,6 +211,24 @@ todas = x.parse_curiosidades("curiosidades.md")
 assert x.curiosidade_do_dia(todas, set(), date(2026, 1, 1)) == x.curiosidade_do_dia(todas, set(), date(2026, 1, 1))
 assert x.curiosidade_do_dia(todas, {c["id"] for c in todas}, date.today()) is None
 ' && ok "requer esconde; sorteio estável no dia; None quando viu todas" || nok "curiosidade_do_dia / requer"
+
+echo; echo "--- 8. trilha latex: compila de verdade, Elo próprio"
+if command -v latexmk >/dev/null && command -v pdftotext >/dev/null; then
+  printf '%s\n' 'compilar' "sed -i 's/documnet/document/' main.tex" 'compilar | grep -q "✓" && echo M:""compilou' \
+    'echo M:tex=$XEQUE_TEX' '[ -f objetivo.pdf ] && [ ! -e objetivo.tex ] && echo M:""objetivo' 'pronto' \
+    | python3 xeque.py latex x1-erro > saida_l 2>&1
+  grep -q ',latex,x1-erro,300,ok,1,0,' pessoal/historico.csv && ok "compilar não gasta tentativa: x1-erro limpo" || nok "x1-erro devia ser limpo"
+  rl=$(grep ',latex,' pessoal/historico.csv | tail -1 | cut -d, -f11 | tr -d "\r")
+  [ "$rl" -gt 400 ] && ok "Elo latex separado: 400 → $rl" || nok "rating latex devia subir de 400 ($rl)"
+  grep -q 'M:compilou' saida_l && ok "compilar mostra ✓ quando compila" || nok "compilar"
+  grep -q 'M:tex=1' saida_l && ok "arena latex liga XEQUE_TEX" || nok "XEQUE_TEX"
+  printf 'pronto\n' | python3 xeque.py latex x1-porcento > saida_l2 2>&1
+  grep -q 'o PDF não mostra' saida_l2 && ok "compila mas o % cortou a frase: no_pdf reprova" || nok "no_pdf devia reprovar"
+  grep -q ',latex,x1-porcento,400,abandonou,1,0,' pessoal/historico.csv && ok "tentativa errada conta" || nok "x1-porcento abandonou"
+  grep -q 'M:objetivo' saida_l && ok "arena tem o objetivo.pdf, sem o fonte dele" || nok "objetivo.pdf/objetivo.tex na arena"
+else
+  echo "  (sem latexmk/pdftotext: pulado)"
+fi
 
 echo
 cd / && rm -rf "$TEST_DIR"
