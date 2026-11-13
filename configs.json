@@ -20,6 +20,10 @@
   "rating_inicial_sistema": 400,
   "desbloqueio_sistema": {"limpos": 4, "janela": 6},
   "desbloqueio": {"limpos": 5, "janela": 7},
+  "latex": "latex.md",
+  "fichas_latex": "fichas_latex.md",
+  "rating_inicial_latex": 400,
+  "desbloqueio_latex": {"limpos": 4, "janela": 6},
   "sempre": ["clear"],
   "trilha": [
     {"nome": "andar", "camada": "busybox", "cmds": ["ls", "mkdir", "touch", "cat"]},
@@ -49,5 +53,15 @@
     {"nome": "rede", "sobre": "interfaces, rotas, portas e o caminho de um nome até o IP"},
     {"nome": "segurança", "sobre": "portas expostas, firewall, SSH, quem vira root, SELinux × AppArmor"},
     {"nome": "não perder nada", "sobre": "backup: o que guardar, onde e como"}
+  ],
+  "trilha_latex": [
+    {"nome": "esqueleto", "sobre": "compilar, documentclass, preâmbulo, parágrafo, os caracteres especiais, seções e sumário"},
+    {"nome": "texto", "sobre": "ênfase, listas, aspas, travessão, espaços e quebras, título e autor"},
+    {"nome": "matemática", "sobre": "inline e display, frações, índices, somatório, align, amsmath"},
+    {"nome": "tabelas", "sobre": "tabular, booktabs, números alinhados e unidades com siunitx"},
+    {"nome": "figuras e referências", "sobre": "graphicx, floats, legenda, label e ref"},
+    {"nome": "bibliografia", "sobre": "biblatex, biber e um .bib saído do Zotero"},
+    {"nome": "documento grande", "sobre": "input, capítulos, abntex2: capa, resumo e normas ABNT"},
+    {"nome": "sob medida", "sobre": "comandos próprios, tikz e slides com beamer"}
   ]
 }

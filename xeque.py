@@ -38,12 +38,12 @@ FICHAS_LIDAS = os.path.join(PESSOAL, 'fichas_lidas.txt')
 CURIOSIDADES_VISTAS = os.path.join(PESSOAL, 'curiosidades_vistas.txt')
 CAMPOS = ['data_hora', 'modo', 'id', 'rating_item', 'resultado', 'tentativas',
           'dicas', 'segundos', 'comandos', 'rating_antes', 'rating_depois']
-META_CMDS = {'pronto', 'dica', 'meta', 'reset', 'desisto', 'responder', 'ficha', 'exit'}
+META_CMDS = {'pronto', 'dica', 'meta', 'reset', 'desisto', 'responder', 'ficha', 'exit', 'compilar', 'ver', 'code'}
 # Três categorias com Elo separado: livre (o note, com tree/bat/nvim), nativo
 # (a trilha do shell: PATH só com o que você já desbloqueou) e sistema (a trilha
 # da máquina: vê tudo, só escreve na arena). Lição não mexe no rating.
-TRILHAS = ('nativo', 'sistema')
-LICOES = ('tutor', 'nativo-licao', 'sistema-licao')
+TRILHAS = ('nativo', 'sistema', 'latex')
+LICOES = ('tutor', 'nativo-licao', 'sistema-licao', 'latex-licao')
 BASH = shutil.which('bash') or '/bin/bash'  # absoluto: o PATH da trilha não tem bash
 BUSYBOX = shutil.which('busybox')
 
@@ -266,6 +266,14 @@ gera_gastos() {  # ARQ N SEMENTE → id,morador,categoria,valor,data (as contas 
       v=(ca=="mercado")? int(rnd()*450)/10 : int(rnd()*120)/10;
       d=strftime("%Y-%m-%d", t0+int(rnd()*20)*86400);
       printf "G%03d,%s,%s,%.1f,%s\n", i,mo,ca,v,d }}' > "$1"; }
+# trilha latex: o .tex do objetivo vem pelo stdin e vira objetivo.pdf na arena. Compila
+# numa pasta fora dela, pra o fonte do objetivo (que é a resposta) não ficar à vista.
+alvo() {
+  local d; d=$(mktemp -d)
+  cat > "$d/objetivo.tex"
+  (cd "$d" && latexmk -pdf -interaction=nonstopmode -halt-on-error objetivo.tex >/dev/null 2>&1) \
+    || { grep -m1 -A2 '^!' "$d/objetivo.log" >&2; rm -rf "$d"; return 1; }
+  cp "$d/objetivo.pdf" .; rm -rf "$d"; }
 '''
 
 # Helpers disponíveis no ```check``` (roda com cwd = arena; exit 0 = resolvido)
@@ -308,6 +316,42 @@ intacto_exceto() {  # todo arquivo original cujo caminho NÃO casa com a regex s
     cmp -s "$ORIG/$f" "$ARENA/$f" || falha "${f#./} foi alterado ou apagado — não devia"
   done < <(cd "$ORIG" && find . -type f | grep -Ev -- "$1")
 }
+# --- trilha latex: o arquivo é main.tex (troque com TEX=outro.tex antes de chamar) ---
+TEX=main.tex
+compila() {  # roda o latexmk do zero; se não compilar, mostra o primeiro erro com a linha
+  local t="${1:-$TEX}" b="${1:-$TEX}"; b="${b%.tex}"
+  [ -f "$t" ] || falha "$t não existe"
+  timeout 60 latexmk -g -pdf -interaction=nonstopmode -halt-on-error -file-line-error "$t" >/dev/null 2>&1 \
+    || falha "não compila: $(grep -m1 -E '^[^ :]+:[0-9]+: |^!' "$b.log" 2>/dev/null || echo "veja o $b.log")"
+  PDF="$b.pdf"; LOG="$b.log"; AUX="$b.aux"; FLS="$b.fls"; }
+# o texto do PDF numa linha só: acento composto (o pdftotext solta "a" + acento separado),
+# palavra hifenizada na quebra junta de novo, ligaduras desfeitas (ﬁ → fi)
+_pdftxt() { pdftotext -enc UTF-8 "${PDF:-${TEX%.tex}.pdf}" - 2>/dev/null \
+  | python3 -c 'import sys, unicodedata; sys.stdout.write(unicodedata.normalize("NFC", sys.stdin.read()))' \
+  | tr -s ' \t\n\f' ' ' | sed -E 's/([[:alpha:]])- ([[:lower:]])/\1\2/g; s/ﬁ/fi/g; s/ﬂ/fl/g; s/ﬀ/ff/g'; }
+no_pdf() { _pdftxt | grep -qF -- "$(norm "$1")" || falha "${2:-o PDF não mostra: $1}"; }
+fora_do_pdf() { _pdftxt | grep -qF -- "$(norm "$1")" && falha "${2:-o PDF ainda mostra: $1}"; return 0; }
+_tex() { sed -E 's/(^|[^\\])%.*$/\1/' "${1:-$TEX}"; }  # o .tex sem os comentários
+usou_tex() { _tex | grep -qE -- "$1" || falha "${2:-o .tex não usa $1}"; }
+nao_usou_tex() { _tex | grep -qE -- "$1" && falha "${2:-o .tex ainda usa $1}"; return 0; }
+secao() {  # secao section|subsection "Título" [numerada|sem]: o que o LaTeX anotou pro sumário no .aux
+  local a="${AUX:-${TEX%.tex}.aux}"
+  if [ "${3:-numerada}" = sem ]; then
+    grep -qF "\\contentsline {$1}{$2}" "$a" 2>/dev/null || falha "${4:-não há $1 sem número \"$2\" no sumário}"
+  else
+    grep -F "\\contentsline {$1}{\\numberline {" "$a" 2>/dev/null | grep -qF "}$2}" \
+      || falha "${4:-não há $1 numerada \"$2\"}"
+  fi; }
+paragrafos() {  # quantos parágrafos de texto tem o corpo: linhas de texto seguidas, cortadas por
+  # linha em branco ou por uma linha que é só um comando (\section{...}, \tableofcontents)
+  local n; n=$(_tex | awk '/\\begin\{document\}/{c=1; next} /\\end\{document\}/{c=0} !c{next}
+    /^[[:space:]]*$/ || /^[[:space:]]*\\[[:alpha:]]+\*?(\[[^]]*\])?(\{[^}]*\})*[[:space:]]*$/ {t=0; next}
+    {if (!t) n++; t=1} END{print n+0}')
+  [ "$n" = "$1" ] || falha "${2:-o corpo tem $n parágrafo(s) de texto; eram pra ser $1}"; }
+papel() { pdfinfo "${PDF:-${TEX%.tex}.pdf}" 2>/dev/null | grep '^Page size' | grep -qi -- "$1" || falha "${2:-a folha não é $1}"; }
+carregou() { grep -q -- "^INPUT .*/$1\$" "${FLS:-${TEX%.tex}.fls}" 2>/dev/null || falha "${2:-não carregou $1}"; }
+sem_aviso() { local a; a=$(grep -m1 -E "^(LaTeX|Package [[:alnum:]]+) Warning: .*${1:-}" "${LOG:-${TEX%.tex}.log}" 2>/dev/null) \
+  && falha "${2:-aviso no log: $a}"; return 0; }
 '''
 
 RC = r'''# como o .bashrc de qualquer distro; na trilha, só pra quem já foi desbloqueado
@@ -369,6 +413,28 @@ ficha() {  # a história, as camadas (POSIX/GNU/Mac) e o cuidado de cada comando
     printf '\e[0m\n'
   fi
 }
+if [ -n "$XEQUE_TEX" ]; then  # trilha latex
+compilar() {  # compila agora, sem gastar tentativa: ✓ ou o primeiro erro com a linha
+  local t="${1:-main.tex}" b; b="${t%.tex}"
+  if timeout 60 latexmk -pdf -interaction=nonstopmode -halt-on-error -file-line-error "$t" >/dev/null 2>&1; then
+    printf '\e[32m✓ %s.pdf\e[0m (%s pág.)\n' "$b" "$(pdfinfo "$b.pdf" 2>/dev/null | awk '/^Pages/{print $2}')"
+  else
+    printf '\e[31m✗ não compilou\e[0m\n'
+    grep -m1 -A3 -E '^[^ :]+:[0-9]+: |^!' "$b.log" 2>/dev/null
+    printf '\e[2m(o log inteiro: less %s.log)\e[0m\n' "$b"
+  fi
+}
+ver() {  # o objetivo e o seu PDF lado a lado; papers/evince recarregam a cada compilar
+  local v f
+  for v in papers evince ''; do [ -z "$v" ] || type -P "$v" >/dev/null && break; done
+  [ -f "$XEQUE_ARENA/main.pdf" ] || compilar >/dev/null
+  for f in "$XEQUE_ARENA/objetivo.pdf" "$XEQUE_ARENA/main.pdf"; do
+    [ -f "$f" ] || continue
+    if [ -n "$v" ]; then HOME="$XEQUE_CASA" setsid -f "$v" "$f" >/dev/null 2>&1; else gio open "$f"; fi
+  done
+}
+code() { HOME="$XEQUE_CASA" command code "$@"; }  # com a home de verdade: extensões e nada de .vscode na arena
+fi
 printf '%s' $$ > "$XEQUE_CTL/pid"
 cd "$XEQUE_ARENA/$XEQUE_INICIO"
 meta
@@ -390,7 +456,7 @@ def render(texto: str) -> str:
 
 def render_ficha(fi: dict) -> str:
     cor = lambda m: m.group(1) + (C['r'] if m.group(2) == 'cuidado' else C['m']) + m.group(2) + C['0']
-    corpo = re.sub(r'^(\s+)(POSIX|GNU|Mac/BSD|busybox|FHS|Fedora|Mint|olhe|cuidado)\b', cor, fi['texto'], flags=re.M)
+    corpo = re.sub(r'^(\s+)(POSIX|GNU|Mac/BSD|busybox|FHS|Fedora|Mint|olhe|núcleo|pacote|classe|cuidado)\b', cor, fi['texto'], flags=re.M)
     return f"{C['b']}♞ ficha · {fi['cab']}{C['0']}\n\n{render(corpo)}\n"
 
 def resumo_fichas(it: dict, fichas: list[dict]) -> str:
@@ -495,7 +561,8 @@ def montar_arena(it: dict, path: dict | None = None, fichas: list[dict] = ()) ->
             f.write(render_ficha(fi))
     return raiz, arena, ctl
 
-def env_arena(arena: str, ctl: str, inicio: str, trilha: bool = False, sistema: bool = False) -> dict:
+def env_arena(arena: str, ctl: str, inicio: str, trilha: bool = False, sistema: bool = False,
+              tex: bool = False) -> dict:
     env = dict(os.environ)
     real = os.path.expanduser('~')
     raiz = os.path.dirname(arena)
@@ -516,6 +583,8 @@ def env_arena(arena: str, ctl: str, inicio: str, trilha: bool = False, sistema: 
             env[k] = os.path.join(raiz, sub)
             os.makedirs(env[k], exist_ok=True)
         env['XEQUE_CASA'] = real
+    if tex:  # liga compilar/ver/code no RC; o code e o leitor de PDF abrem com a home real
+        env.update({'XEQUE_TEX': '1', 'XEQUE_CASA': real})
     if os.path.isdir(os.path.join(raiz, 'sem')):
         env['PATH'] = os.path.join(raiz, 'sem') + ':' + env['PATH']
     for k in ('PROMPT_COMMAND', 'BASH_ENV', 'ENV'):
@@ -538,12 +607,12 @@ def guardar_shell_hist(novos: str, arquivo: str) -> None:
 def jogar(it: dict, modo: str, fichas: list[dict] = (), path: dict | None = None) -> dict:
     """Abre o bash na arena e devolve o que aconteceu lá dentro."""
     raiz, arena, ctl = montar_arena(it, path, fichas)
-    sistema = categoria(modo) == 'sistema'
+    sistema, tex = categoria(modo) == 'sistema', categoria(modo) == 'latex'
     tipo = it['tipo'] or ('pergunta' if it['pergunta'] else 'tarefa')
     rodape = ('responda com: `responder SUA_RESPOSTA`' if it['pergunta']
               else 'quando terminar: `pronto`')
     cab = it['id'] if modo in LICOES else f"{it['id']} · {it['rating']}"
-    extra = ' · ficha' if fichas else ''
+    extra = (' · compilar · ver' if tex else '') + (' · ficha' if fichas else '')
     meta = (f"\n{C['b']}♞ {cab} — {it['titulo']}{C['0']}  {C['d']}({tipo}){C['0']}\n\n"
             f"{resumo_fichas(it, fichas)}{render(it['meta'])}\n\n{C['d']}{render(rodape)}"
             f"{C['d']} · dica · meta · reset · desisto{extra}{C['0']}\n")
@@ -557,7 +626,7 @@ def jogar(it: dict, modo: str, fichas: list[dict] = (), path: dict | None = None
     t0 = time.time()
     try:
         subprocess.run([BASH, '--rcfile', rc, '-i'], cwd=arena,
-                       env=env_arena(arena, ctl, it['inicio'], bool(path), sistema),
+                       env=env_arena(arena, ctl, it['inicio'], bool(path), sistema, tex),
                        preexec_fn=trava_da(raiz) if sistema and landlock_abi() else None)
     finally:
         os.remove(ATUAL_JSON)
@@ -587,7 +656,7 @@ def categoria(modo: str) -> str:
 
 def comando_de(modo: str, iid: str) -> str:
     """O comando que reabre o item — pra voltar depois."""
-    sub = {'tutor': 'tutor', 'nativo': 'trilha', 'sistema': 'sistema'}.get(modo.removesuffix('-licao'), 'puzzle')
+    sub = {'tutor': 'tutor', 'nativo': 'trilha', 'sistema': 'sistema', 'latex': 'latex'}.get(modo.removesuffix('-licao'), 'puzzle')
     return f'xeque {sub} {iid}'
 
 def rating_atual(hist: list[dict], cfg: dict, cat: str = 'livre') -> int:
@@ -662,7 +731,8 @@ def proxima_licao(licoes: list[dict], hist: list[dict]) -> dict | None:
 
 # onde cada trilha guarda, no configs.json, as etapas e a regra de desbloqueio
 TRILHA_CHAVES = {'nativo': ('trilha', 'desbloqueio'),
-                 'sistema': ('trilha_sistema', 'desbloqueio_sistema')}
+                 'sistema': ('trilha_sistema', 'desbloqueio_sistema'),
+                 'latex': ('trilha_latex', 'desbloqueio_latex')}
 
 def trilha_cfg(cfg: dict, t: str) -> tuple[list[dict], dict]:
     """As etapas e a regra de desbloqueio de cada trilha."""
@@ -833,13 +903,13 @@ def validar(itens: list[dict], cfg: dict | None = None, fichas: list[dict] | Non
             print(f"  {C['r']}FALHOU{C['0']}  {it['id']:<16} {it['titulo']}\n       {motivo}")
             continue
         path = path_da_etapa(cfg, fichas or [], it['etapa']) if t == 'nativo' else None
-        tem = path['fichas'] if path else fichas_ate(fichas, it['etapa']) if sistema else fichas or []
+        tem = path['fichas'] if path else fichas_ate(fichas, it['etapa']) if t in ('sistema', 'latex') else fichas or []
         if motivo := fichas_faltando(it, tem):
             erros += 1
             print(f"  {C['r']}FALHOU{C['0']}  {it['id']:<16} {it['titulo']}\n       {motivo}")
             continue
         raiz, arena, ctl = montar_arena(it, path, tem)
-        env = env_arena(arena, ctl, it['inicio'], bool(path), sistema)
+        env = env_arena(arena, ctl, it['inicio'], bool(path), sistema, t == 'latex')
         pre = trava_da(raiz) if trava else None
         chk = [BASH, os.path.join(ctl, 'check.sh')]
         with open(os.path.join(ctl, 'cwd'), 'w') as f:
@@ -887,7 +957,8 @@ def linha_trilha(hist: list[dict], itens: list[dict], cfg: dict, t: str = 'nativ
     camada = f" ({e['camada']})" if 'camada' in e else ''
     return f"etapa {n}/{len(etapas)} · {e['nome']}{camada} · {prog}"
 
-def tela_stats(puzzles: list[dict], licoes: list[dict], nativo: list[dict], cfg: dict, sistema: list[dict] = ()) -> None:
+def tela_stats(puzzles: list[dict], licoes: list[dict], nativo: list[dict], cfg: dict, sistema: list[dict] = (),
+               latex: list[dict] = ()) -> None:
     hist = read_hist()
     rn = rating_atual(hist, cfg, 'nativo')
     print(f"\n{C['b']}nativo {rn}{C['0']}  {C['cy']}{faixa(hist, 'nativo')}{C['0']}  {linha_trilha(hist, nativo, cfg)}")
@@ -895,6 +966,9 @@ def tela_stats(puzzles: list[dict], licoes: list[dict], nativo: list[dict], cfg:
     print(f"  {C['d']}PATH: {' '.join(cmds_ate(cfg, n))}{C['0']}")
     rs = rating_atual(hist, cfg, 'sistema')
     print(f"{C['b']}sistema {rs}{C['0']}  {C['cy']}{faixa(hist, 'sistema')}{C['0']}  {linha_trilha(hist, sistema, cfg, 'sistema')}")
+    if latex:
+        rl = rating_atual(hist, cfg, 'latex')
+        print(f"{C['b']}latex {rl}{C['0']}  {C['cy']}{faixa(hist, 'latex')}{C['0']}  {linha_trilha(hist, latex, cfg, 'latex')}")
     jog = [h for h in hist if categoria(h['modo']) == 'livre' and h['modo'] not in LICOES]
     r = rating_atual(hist, cfg)
     pico = max([int(h['rating_depois']) for h in jog] or [r])
@@ -929,7 +1003,7 @@ def anunciar(n: int, cfg: dict, fichas: list[dict], t: str = 'nativo') -> None:
         topo = (f"{C['b']}{C['y']}🔓 etapa {n} · {e['nome']}{C['0']}  {C['d']}({e['camada']}){C['0']}  "
                 f"{titulo}: {C['cy']}{' '.join(novos)}{C['0']}\n")
     else:
-        topo = f"{C['b']}{C['y']}🔓 sistema · etapa {n} · {e['nome']}{C['0']}  {C['d']}{e['sobre']}{C['0']}\n"
+        topo = f"{C['b']}{C['y']}🔓 {t} · etapa {n} · {e['nome']}{C['0']}  {C['d']}{e['sobre']}{C['0']}\n"
     print('\n' + topo)
     fs = [f for f in fichas if f['etapa'] == n]
     # sem terminal (teste com stdin em pipe), o input() engoliria os comandos do bash
@@ -971,6 +1045,9 @@ def loop_trilha(itens: list[dict], fichas: list[dict], cfg: dict, pid: str | Non
         print(f"{C['r']}seu kernel não tem landlock{C['0']} — é ele que deixa a trilha sistema ver a máquina\n"
               f"inteira sem poder estragar nada. Kernel 5.13+ resolve; `xeque sistema --sem-trava` roda sem a trava.")
         return
+    if t == 'latex' and not itens:
+        print(SEM_TEX)
+        return
     etapas = trilha_cfg(cfg, t)[0]
     while True:
         hist = read_hist()
@@ -1002,6 +1079,10 @@ def loop_trilha(itens: list[dict], fichas: list[dict], cfg: dict, pid: str | Non
                   f"  {C['d']}as fichas aparecem na primeira lição dela{C['0']}")
         if pid or not continuar():
             return
+
+SEM_TEX = (f"{C['y']}a trilha latex precisa do TeX Live (latexmk) e do poppler (pdftotext){C['0']}\n"
+           f"  Fedora:       {C['cy']}sudo dnf install latexmk texlive-scheme-medium poppler-utils{C['0']}\n"
+           f"  Mint/Ubuntu:  {C['cy']}sudo apt install latexmk texlive-latex-extra texlive-lang-portuguese poppler-utils{C['0']}")
 
 def continuar(prompt: str = 'próximo? [Enter / q] ') -> bool:
     try:
@@ -1036,10 +1117,12 @@ def loop_puzzle(puzzles: list[dict], fichas: list[dict], cfg: dict, pid: str | N
             return
 
 def menu(licoes: list[dict], puzzles: list[dict], nativo: list[dict], fichas: list[dict], cfg: dict,
-         sistema: list[dict] = (), fichas_s: list[dict] = (), curios: list[dict] = ()) -> None:
+         sistema: list[dict] = (), fichas_s: list[dict] = (), curios: list[dict] = (),
+         latex: list[dict] = (), fichas_l: list[dict] = ()) -> None:
     while True:
         hist = read_hist()
         r, rn, rs = rating_atual(hist, cfg), rating_atual(hist, cfg, 'nativo'), rating_atual(hist, cfg, 'sistema')
+        rl = rating_atual(hist, cfg, 'latex')
         prox = proxima_licao(licoes, hist)
         trilha = proximo_da_trilha(nativo, hist, cfg)
         dia = puzzle_do_dia(puzzles, date.today())
@@ -1050,6 +1133,8 @@ def menu(licoes: list[dict], puzzles: list[dict], nativo: list[dict], fichas: li
         print(f"\n{C['b']}♞ xeque{C['0']} — puzzles de terminal · 🔥 {ofensiva(hist)} dia(s)")
         print(f"  nativo  {C['b']}{rn}{C['0']} {C['cy']}{faixa(hist, 'nativo')}{C['0']}  {C['d']}{linha_trilha(hist, nativo, cfg)}{C['0']}")
         print(f"  sistema {C['b']}{rs}{C['0']} {C['cy']}{faixa(hist, 'sistema')}{C['0']}  {C['d']}{linha_trilha(hist, sistema, cfg, 'sistema')}{C['0']}")
+        if latex:
+            print(f"  latex   {C['b']}{rl}{C['0']} {C['cy']}{faixa(hist, 'latex')}{C['0']}  {C['d']}{linha_trilha(hist, latex, cfg, 'latex')}{C['0']}")
         print(f"  livre   {C['b']}{r}{C['0']} {C['cy']}{faixa(hist)}{C['0']}  {C['d']}tutor {feitas}/{len(licoes)}{C['0']}\n")
         if trilha:
             prox_t = (f"lição {trilha['id']} · {trilha['titulo']}" if not trilha['rating']
@@ -1068,6 +1153,7 @@ def menu(licoes: list[dict], puzzles: list[dict], nativo: list[dict], fichas: li
         print(f"  8  sistema {C['d']}a máquina por dentro: camadas, pastas, processos, boot, rede · `xeque mapa`{C['0']}")
         cur = curiosidade_do_dia(curios, curiosidades_vistas(), date.today()) if curios else None
         print(f"  9  curiosidade {C['d']}{'💡 ' + cur['titulo'] if cur else 'viu todas ✓ · `xeque curiosidade lista`'}{C['0']}")
+        print(f"  l  latex   {C['d']}{'documentos: compilar, seções, matemática, tabelas, ABNT' if latex else 'precisa do TeX Live (latexmk)'}{C['0']}")
         print(f"  0  sair")
         try:
             op = input('\n> ').strip()
@@ -1082,15 +1168,17 @@ def menu(licoes: list[dict], puzzles: list[dict], nativo: list[dict], fichas: li
         elif op == '4':
             rodar(dia, 'dia', cfg, fichas)
         elif op == '5':
-            tela_stats(puzzles, licoes, nativo, cfg, sistema)
+            tela_stats(puzzles, licoes, nativo, cfg, sistema, latex)
         elif op == '6':
             tela_fichas(fichas, None, abertas(fichas, hist, nativo, cfg))
         elif op == '7':
-            tela_rever(licoes, puzzles, nativo, fichas, cfg, sistema, fichas_s)
+            tela_rever(licoes, puzzles, nativo, fichas, cfg, sistema, fichas_s, latex, fichas_l)
         elif op == '8':
             loop_trilha(sistema, fichas_s, cfg, t='sistema')
         elif op == '9':
             tela_curiosidade(curios)
+        elif op in ('l', 'L'):
+            loop_trilha(latex, fichas_l, cfg, t='latex')
         elif op in ('0', 'q'):
             return
 
@@ -1204,9 +1292,10 @@ def tela_mapa(fichas_s: list[dict], sistema: list[dict], cfg: dict) -> None:
     paginar('\n'.join(out))
 
 def tela_rever(licoes: list[dict], puzzles: list[dict], nativo: list[dict], fichas: list[dict], cfg: dict,
-               sistema: list[dict] = (), fichas_s: list[dict] = ()) -> None:
+               sistema: list[dict] = (), fichas_s: list[dict] = (), latex: list[dict] = (),
+               fichas_l: list[dict] = ()) -> None:
     """Os últimos itens jogados, do mais recente; o número reabre."""
-    titulos = {i['id']: i['titulo'] for i in licoes + puzzles + nativo + list(sistema)}
+    titulos = {i['id']: i['titulo'] for i in licoes + puzzles + nativo + list(sistema) + list(latex)}
     recentes: dict[str, dict] = {}
     for h in reversed(read_hist()):
         recentes.setdefault(comando_de(h['modo'], h['id']), h)
@@ -1231,6 +1320,8 @@ def tela_rever(licoes: list[dict], puzzles: list[dict], nativo: list[dict], fich
         loop_trilha(nativo, fichas, cfg, h['id'])
     elif sub == 'sistema':
         loop_trilha(sistema, fichas_s, cfg, h['id'], 'sistema')
+    elif sub == 'latex':
+        loop_trilha(latex, fichas_l, cfg, h['id'], 'latex')
     elif sub == 'tutor':
         loop_tutor(licoes, fichas, cfg, h['id'])
     else:
@@ -1258,6 +1349,9 @@ def main() -> None:
     sistema_todos = carregar_itens(cfg, 'sistema')
     sistema = [i for i in sistema_todos if not falta_requer(i)]  # só o que essa máquina tem
     fichas_s = parse_fichas(cfg['fichas_sistema'])
+    latex_todos = carregar_itens(cfg, 'latex')
+    latex = [i for i in latex_todos if not falta_requer(i)]  # sem TeX instalado, a trilha some
+    fichas_l = parse_fichas(cfg['fichas_latex'])
     curios_todas = parse_curiosidades(cfg.get('curiosidades', 'curiosidades.md'))
     curios = [c for c in curios_todas if not falta_requer(c)]  # some o que essa máquina não tem
     a = [x for x in sys.argv[1:] if x != '--sem-trava']
@@ -1267,6 +1361,8 @@ def main() -> None:
         loop_trilha(nativo, fichas, cfg, arg)
     elif cmd == 'sistema':
         loop_trilha(sistema, fichas_s, cfg, arg, 'sistema')
+    elif cmd == 'latex':
+        loop_trilha(latex, fichas_l, cfg, arg, 'latex')
     elif cmd == 'mapa':
         tela_mapa(fichas_s, sistema, cfg)
     elif cmd in ('curiosidade', 'curiosidades', 'cur'):
@@ -1278,12 +1374,12 @@ def main() -> None:
     elif cmd == 'dia':
         rodar(puzzle_do_dia(puzzles, date.today()), 'dia', cfg, fichas)
     elif cmd == 'stats':
-        tela_stats(puzzles, licoes, nativo, cfg, sistema)
+        tela_stats(puzzles, licoes, nativo, cfg, sistema, latex)
     elif cmd == 'ficha':  # o leitor e a lista são da trilha nativa; pelo nome, vale ficha de pasta também
-        tela_fichas(fichas if arg in (None, 'lista') else fichas + fichas_s, arg,
+        tela_fichas(fichas if arg in (None, 'lista') else fichas + fichas_s + fichas_l, arg,
                     abertas(fichas, read_hist(), nativo, cfg))
     elif cmd == 'rever':
-        tela_rever(licoes, puzzles, nativo, fichas, cfg, sistema, fichas_s)
+        tela_rever(licoes, puzzles, nativo, fichas, cfg, sistema, fichas_s, latex, fichas_l)
     elif cmd == 'lista':
         for n, e in enumerate(cfg['trilha'], 1):
             itens = [i for i in nativo if i['etapa'] == n]
@@ -1291,13 +1387,14 @@ def main() -> None:
                 print(f"  {C['b']}trilha {n} · {e['nome']}{C['0']}  {C['d']}{' '.join(e['cmds'])}{C['0']}")
             for i in itens:
                 print(f"    {i['id']:<10} {i['rating'] or '':>4}  {i['titulo']}")
-        for n, e in enumerate(cfg['trilha_sistema'], 1):
-            itens = [i for i in sistema_todos if i['etapa'] == n]
-            if itens:
-                print(f"  {C['b']}sistema {n} · {e['nome']}{C['0']}  {C['d']}{e['sobre']}{C['0']}")
-            for i in itens:
-                falta = f"  {C['d']}(essa máquina não tem {falta_requer(i)}){C['0']}" if falta_requer(i) else ''
-                print(f"    {i['id']:<10} {i['rating'] or '':>4}  {i['titulo']}{falta}")
+        for t, todos in (('sistema', sistema_todos), ('latex', latex_todos)):
+            for n, e in enumerate(trilha_cfg(cfg, t)[0], 1):
+                itens = [i for i in todos if i['etapa'] == n]
+                if itens:
+                    print(f"  {C['b']}{t} {n} · {e['nome']}{C['0']}  {C['d']}{e['sobre']}{C['0']}")
+                for i in itens:
+                    falta = f"  {C['d']}(essa máquina não tem {falta_requer(i)}){C['0']}" if falta_requer(i) else ''
+                    print(f"    {i['id']:<18} {i['rating'] or '':>4}  {i['titulo']}{falta}")
         print(f"  {C['b']}livre{C['0']}")
         for l in licoes:
             print(f"  tutor {l['id']:<6}      {l['titulo']}")
@@ -1309,7 +1406,7 @@ def main() -> None:
         atualizar()
     elif cmd == 'validar':
         e = 0
-        for t, itens in (('nativo', nativo), ('sistema', sistema_todos)):
+        for t, itens in (('nativo', nativo), ('sistema', sistema_todos), ('latex', latex_todos)):
             etapas, regra = trilha_cfg(cfg, t)
             for n in range(1, len(etapas) + 1):
                 ps = puzzles_da_etapa(itens, n)
@@ -1320,7 +1417,7 @@ def main() -> None:
                 if not i['etapa'] or i['etapa'] > len(etapas):
                     e += 1
                     print(f"  {C['r']}FALHOU{C['0']}  {i['id']} sem `> etapa:` válida")
-        for fi in fichas + fichas_s:
+        for fi in fichas + fichas_s + fichas_l:
             if not fi['resumo'] or not re.search(r'^\s+cuidado\b', fi['texto'], flags=re.M):
                 e += 1
                 print(f"  {C['r']}FALHOU{C['0']}  ficha {fi['nome']} sem `> resumo:` ou sem linha `cuidado`")
@@ -1333,6 +1430,8 @@ def main() -> None:
         e += validar([i for i in nativo if i['etapa']], cfg, fichas, 'nativo')
         print(f"{C['b']}sistema{C['0']}" + ('' if landlock_abi() else f"  {C['y']}(sem landlock: roda destravado){C['0']}"))
         e += validar([i for i in sistema_todos if i['etapa']], cfg, fichas_s, 'sistema')
+        print(f"{C['b']}latex{C['0']}")
+        e += validar([i for i in latex_todos if i['etapa']], cfg, fichas_l, 'latex')
         print(f"{C['b']}lições{C['0']}")
         e += validar(licoes, fichas=fichas)
         print(f"{C['b']}puzzles{C['0']}")
@@ -1340,9 +1439,9 @@ def main() -> None:
         print(f"\n{e} falha(s)")
         sys.exit(1 if e else 0)
     elif cmd in ('', 'menu'):
-        menu(licoes, puzzles, nativo, fichas, cfg, sistema, fichas_s, curios)
+        menu(licoes, puzzles, nativo, fichas, cfg, sistema, fichas_s, curios, latex, fichas_l)
     else:
-        print('uso: xeque [trilha [ID] | sistema [ID] | mapa | tutor [N] | puzzle [ID] | dia | stats | '
+        print('uso: xeque [trilha [ID] | sistema [ID] | latex [ID] | mapa | tutor [N] | puzzle [ID] | dia | stats | '
               'ficha [NOME|lista] | curiosidade [ID|lista] | rever | lista | atualizar | recalcular | validar]')
 
 if __name__ == '__main__':

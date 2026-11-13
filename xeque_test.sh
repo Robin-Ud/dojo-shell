@@ -2,7 +2,7 @@
 # Teste isolado em /tmp — o historico.csv real não é tocado.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEST_DIR="$(mktemp -d /tmp/xeque_test.XXXXXX)"
-cp "$SCRIPT_DIR"/{xeque.py,configs.json,licoes.md,puzzles.md,nativo.md,fichas.md,sistema.md,fichas_sistema.md,curiosidades.md} "$TEST_DIR/"
+cp "$SCRIPT_DIR"/{xeque.py,configs.json,licoes.md,puzzles.md,nativo.md,fichas.md,sistema.md,fichas_sistema.md,latex.md,fichas_latex.md,curiosidades.md} "$TEST_DIR/"
 cd "$TEST_DIR" || exit 1
 falhas=0
 # arenas de um xeque aberto em outro terminal não contam como sobra do teste

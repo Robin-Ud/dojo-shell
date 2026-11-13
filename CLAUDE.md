@@ -18,6 +18,8 @@ licoes.md       ← tutor (livre), ordem = ordem do arquivo
 puzzles.md      ← puzzles (livre), `## id · rating · título`
 nativo.md       ← trilha (nativo): lições e puzzles com `> etapa: N`
 sistema.md      ← trilha sistema: igual, + `> tipo:`, `> requer:`, `> sem:`
+latex.md        ← trilha latex: igual à sistema (`> tipo: fazer | arrumar`, `> requer: latexmk, pdftotext`)
+fichas_latex.md ← `## nome · ano`; linhas `núcleo`/`pacote`/`classe` (de onde vem) + `cuidado`
 fichas_sistema.md ← fichas de pasta (`## /etc`), arquivo e conceito; viram o `xeque mapa`
 fichas.md       ← `## cmd · ano`, `> etapa: N`, `> resumo:`: história + camadas + cuidado
 curiosidades.md ← `## id · onde · título`, `> tente:` (obrigatório), `> requer:`; sem rating, uma por dia (item 9)
@@ -67,8 +69,8 @@ Item é pergunta se o check chama `resp*`.
   o pessoal/configs.json (é o que o `xeque_test.sh` faz) e com ele (o tema mesclado).
 - Commit com o e-mail noreply do GitHub (configurado no repo), nunca o gmail.
   Padrão de mensagem no `~/.claude/CLAUDE.md` (Conventional Commits). Escopos:
-  `arena`, `check`, `rating`, `trilha`, `sistema`, `curiosidades`, `fichas`, `menu`,
-  `instalador`, `readme`; conteúdo é `content(nativo|puzzles|licoes|sistema|fichas|curiosidades)`.
+  `arena`, `check`, `rating`, `trilha`, `sistema`, `latex`, `curiosidades`, `fichas`, `menu`,
+  `instalador`, `readme`; conteúdo é `content(nativo|puzzles|licoes|sistema|latex|fichas|curiosidades)`.
   O `git log --oneline` é o changelog que o `xeque atualizar` mostra pros amigos.
 - HOME=arena dentro do shell; XDG_* continuam na home real (nvim/bat com config).
 - `ctl/tutor` existe → o Claude ajudou no meio; conta como +1 dica.
@@ -118,5 +120,20 @@ Item é pergunta se o check chama `resp*`.
   de PID 1: os `requer: systemd` aparecem pulados). O kernel do container é o do
   host, então a ABI 4 do landlock do Mint real não é testada assim.
 - Pesquisa que embasou as etapas (fora do git): `pessoal/pesquisa/Trilha sistema do xeque/`.
+
+## Trilha latex
+- Categoria `latex` (modos `latex`, `latex-licao`), Elo próprio, etapas em `trilha_latex`,
+  desbloqueio em `desbloqueio_latex`. Sem trava nem PATH cortado: o shell é o normal.
+- `env_arena(tex=True)` liga `$XEQUE_TEX` (o RC define `compilar`, `ver`, `code`) e `$XEQUE_CASA`
+  (leitor de PDF e VS Code abrem com a home real; senão o code criaria `.vscode` na arena).
+- Setup: `alvo <<'EOF' … EOF` compila o objetivo **fora** da arena e deixa só `objetivo.pdf`.
+- Check: `compila` primeiro (`latexmk -g`, falha com a linha `main.tex:N:` do log; define
+  `$PDF $LOG $AUX $FLS`), aí `no_pdf`/`fora_do_pdf` (pdftotext numa linha, hifenização e
+  ligaduras desfeitas), `usou_tex`/`nao_usou_tex` (regex no .tex sem `%`), `secao section "T" [sem]`
+  (o `\contentsline` do .aux, que sai em UTF-8 puro), `paragrafos N`, `papel a4|letter`,
+  `carregou ARQ` (o .fls, que não quebra linha como o .log), `sem_aviso [regex]`.
+- O TeX Live do Fedora já sai em A4: puzzle de papel começa com `letterpaper` explícito.
+- Conferir pelo efeito (PDF, .aux) e pelo jeito (`usou_tex`) juntos: só o PDF deixa passar
+  negrito fingindo de seção; só o .tex deixa passar o que não compila.
 
 @pessoal/CLAUDE.md
