@@ -36,7 +36,7 @@ ponha `{"tema": "tema"}` no `pessoal/configs.json`. Rode `xeque validar` depois.
 ## Uso
 
 ```bash
-xeque              # menu: trilha, tutor, puzzle, puzzle do dia, stats, sistema
+xeque              # menu: trilhas (nativo, sistema, latex), tutor, puzzle, do dia, stats, fichas, rever, curiosidade
 xeque trilha       # trilha nativa: próxima lição/puzzle da sua etapa
 xeque sistema      # trilha sistema: a máquina por dentro (camadas, pastas, processos...)
 xeque latex        # trilha latex: documentos, do esqueleto ao TCC em ABNT
@@ -146,7 +146,7 @@ Na arena, além dos de sempre:
 | `code main.tex` | abre no VS Code com a sua config |
 
 Precisa do TeX Live e do poppler, que o instalador **não** põe (é grande). Sem eles a
-trilha some e o item `l` do menu diz o comando:
+trilha some e o menu (1 trilhas → 3 latex) diz o comando:
 Fedora `sudo dnf install latexmk texlive-scheme-medium poppler-utils`;
 Mint/Ubuntu `sudo apt install latexmk texlive-latex-extra texlive-lang-portuguese poppler-utils`.
 

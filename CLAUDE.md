@@ -22,7 +22,7 @@ latex.md        ← trilha latex: igual à sistema (`> tipo: fazer | arrumar`, `
 fichas_latex.md ← `## nome · ano`; linhas `núcleo`/`pacote`/`classe` (de onde vem) + `cuidado`
 fichas_sistema.md ← fichas de pasta (`## /etc`), arquivo e conceito; viram o `xeque mapa`
 fichas.md       ← `## cmd · ano`, `> etapa: N`, `> resumo:`: história + camadas + cuidado
-curiosidades.md ← `## id · onde · título`, `> tente:` (obrigatório), `> requer:`; sem rating, uma por dia (item 9)
+curiosidades.md ← `## id · onde · título`, `> tente:` (obrigatório), `> requer:`; sem rating, uma por dia (item 8 do menu)
 configs.json    ← vai pro git; pessoal/configs.json vai por cima (`carregar_cfg`)
 pessoal/        ← fora do git, tudo de quem joga (no note do Matheus é symlink do stow pro ~/.pessoal);
                   `migrar_pessoal` traz o estado solto na raiz das instalações antigas

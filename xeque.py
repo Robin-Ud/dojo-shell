@@ -1129,7 +1129,6 @@ def menu(licoes: list[dict], puzzles: list[dict], nativo: list[dict], fichas: li
         r, rn, rs = rating_atual(hist, cfg), rating_atual(hist, cfg, 'nativo'), rating_atual(hist, cfg, 'sistema')
         rl = rating_atual(hist, cfg, 'latex')
         prox = proxima_licao(licoes, hist)
-        trilha = proximo_da_trilha(nativo, hist, cfg)
         dia = puzzle_do_dia(puzzles, date.today())
         feito = any(h['modo'] == 'dia' and h['data_hora'][:10] == date.today().isoformat()
                     for h in hist)
@@ -1141,31 +1140,26 @@ def menu(licoes: list[dict], puzzles: list[dict], nativo: list[dict], fichas: li
         if latex:
             print(f"  latex   {C['b']}{rl}{C['0']} {C['cy']}{faixa(hist, 'latex')}{C['0']}  {C['d']}{linha_trilha(hist, latex, cfg, 'latex')}{C['0']}")
         print(f"  livre   {C['b']}{r}{C['0']} {C['cy']}{faixa(hist)}{C['0']}  {C['d']}tutor {feitas}/{len(licoes)}{C['0']}\n")
-        if trilha:
-            prox_t = (f"lição {trilha['id']} · {trilha['titulo']}" if not trilha['rating']
-                      else f"puzzle (perto de {rn})")
-        else:
-            prox_t = 'próxima etapa em construção'
+        ult = next((c for h in reversed(hist) if (c := categoria(h['modo'])) in TRILHAS), None)
+        sobre_t = 'nativo · sistema · latex' + (f' · última: {ult}' if ult else '')
         if pra_ler:
-            prox_t += f' · {pra_ler} fichas pra ler'
-        print(f"  1  trilha  {C['d']}{prox_t}{C['0']}")
+            sobre_t += f' · {pra_ler} fichas pra ler'
+        print(f"  1  trilhas {C['d']}{sobre_t}{C['0']}")
         print(f"  2  tutor   {C['d']}livre · {prox['id'] + ' · ' + prox['titulo'] if prox else 'concluído ✓'}{C['0']}")
         print(f"  3  puzzle  {C['d']}livre · perto de {r}{C['0']}")
         print(f"  4  do dia  {C['d']}{'feito ✓' if feito else dia['titulo'] + ' · ' + str(dia['rating'])}{C['0']}")
         print(f"  5  stats")
         print(f"  6  fichas  {C['d']}{f'{pra_ler} pra ler' if pra_ler else 'todas lidas ✓ · relê do começo'}{C['0']}")
         print(f"  7  rever   {C['d']}últimos jogados: reabre lição ou puzzle{C['0']}")
-        print(f"  8  sistema {C['d']}a máquina por dentro: camadas, pastas, processos, boot, rede · `xeque mapa`{C['0']}")
         cur = curiosidade_do_dia(curios, curiosidades_vistas(), date.today()) if curios else None
-        print(f"  9  curiosidade {C['d']}{'💡 ' + cur['titulo'] if cur else 'viu todas ✓ · `xeque curiosidade lista`'}{C['0']}")
-        print(f"  l  latex   {C['d']}{'documentos: compilar, seções, matemática, tabelas, ABNT' if latex else 'precisa do TeX Live (latexmk)'}{C['0']}")
+        print(f"  8  curiosidade {C['d']}{'💡 ' + cur['titulo'] if cur else 'viu todas ✓ · `xeque curiosidade lista`'}{C['0']}")
         print(f"  0  sair")
         try:
             op = input('\n> ').strip()
         except EOFError:
             return
         if op == '1':
-            loop_trilha(nativo, fichas, cfg)
+            menu_trilhas(hist, cfg, pra_ler, ((nativo, fichas), (sistema, fichas_s), (latex, fichas_l)))
         elif op == '2':
             loop_tutor(licoes, fichas, cfg)
         elif op == '3':
@@ -1179,13 +1173,41 @@ def menu(licoes: list[dict], puzzles: list[dict], nativo: list[dict], fichas: li
         elif op == '7':
             tela_rever(licoes, puzzles, nativo, fichas, cfg, sistema, fichas_s, latex, fichas_l)
         elif op == '8':
-            loop_trilha(sistema, fichas_s, cfg, t='sistema')
-        elif op == '9':
             tela_curiosidade(curios)
-        elif op in ('l', 'L'):
-            loop_trilha(latex, fichas_l, cfg, t='latex')
         elif op in ('0', 'q'):
             return
+
+SOBRE_TRILHA = {
+    'nativo': 'o shell de qualquer máquina, só com os comandos que você desbloqueou',
+    'sistema': 'a máquina por dentro: camadas, pastas, processos, boot, rede · `xeque mapa`',
+    'latex': 'documentos: compilar, seções, matemática, tabelas, ABNT',
+}
+
+def menu_trilhas(hist: list[dict], cfg: dict, pra_ler: int, trilhas: tuple) -> None:
+    """O segundo menu: cada trilha com o próximo item dela. Ao sair da trilha, volta pro principal."""
+    print(f"\n{C['b']}trilhas{C['0']}")
+    for k, (t, (itens, _)) in enumerate(zip(TRILHAS, trilhas), 1):
+        it = proximo_da_trilha(itens, hist, cfg, t) if itens else None
+        if t == 'latex' and not itens:
+            prox = 'precisa do TeX Live (latexmk)'
+        elif not it:
+            prox = 'próxima etapa em construção'
+        elif not it['rating']:
+            prox = f"lição {it['id']} · {it['titulo']}"
+        else:
+            prox = f"puzzle (perto de {rating_atual(hist, cfg, t)})"
+        if t == 'nativo' and pra_ler:
+            prox += f' · {pra_ler} fichas pra ler'
+        print(f"  {k}  {t:<9}{prox}\n     {C['d']}{SOBRE_TRILHA[t]}{C['0']}")
+    print(f"  0  voltar")
+    try:
+        op = input('\n> ').strip()
+    except EOFError:
+        return
+    if op in ('1', '2', '3'):
+        t = TRILHAS[int(op) - 1]
+        itens, fs = trilhas[int(op) - 1]
+        loop_trilha(itens, fs, cfg, t=t)
 
 def abertas(fichas: list[dict], hist: list[dict], nativo: list[dict], cfg: dict) -> list[dict]:
     """As fichas que a trilha já te mostrou (etapas 1..atual): é o que o leitor percorre."""
