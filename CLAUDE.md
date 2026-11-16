@@ -132,6 +132,9 @@ Item é pergunta se o check chama `resp*`.
   ligadura, e hífen entre letras ignorado dos dois lados: "sexta-" na quebra pode ser hífen de verdade), `usou_tex`/`nao_usou_tex` (regex no .tex sem `%`), `secao section "T" [sem]`
   (o `\contentsline` do .aux, que sai em UTF-8 puro), `paragrafos N`, `papel a4|letter`,
   `carregou ARQ` (o .fls, que não quebra linha como o .log), `sem_aviso [regex]`.
+- `fonte "trecho" italico|negrito|reto`: a família de cada pedaço no `pdftohtml -xml` (CMTI = itálico,
+  CMBX = negrito); junta os pedaços colados e recompõe o acento (o pdftohtml corta em "hortel˜" + "a").
+  Item que usa leva `pdftohtml` no `> requer:`. Serve pra conferir ênfase pelo efeito.
 - O TeX Live do Fedora já sai em A4: puzzle de papel começa com `letterpaper` explícito.
 - Conferir pelo efeito (PDF, .aux) e pelo jeito (`usou_tex`) juntos: só o PDF deixa passar
   negrito fingindo de seção; só o .tex deixa passar o que não compila.

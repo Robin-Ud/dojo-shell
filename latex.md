@@ -12,7 +12,8 @@ Na arena: `compilar` (não gasta tentativa), `ver` (abre objetivo e o seu PDF),
 Check: `compila` primeiro (define `$PDF`, `$LOG`, `$AUX`, `$FLS`), depois
 `no_pdf`/`fora_do_pdf` (texto do PDF), `usou_tex`/`nao_usou_tex` (regex no .tex
 sem comentários), `secao section "Título" [sem]` (o .aux), `paragrafos N`,
-`papel a4`, `carregou size12.clo` (o .fls), `sem_aviso [regex]`.
+`papel a4`, `carregou size12.clo` (o .fls), `sem_aviso [regex]`,
+`fonte "trecho" italico|negrito|reto` (em que fonte saiu; pede `pdftohtml` no requer).
 A solução reescreve o `main.tex` (heredoc ou `sed`).
 
 ## x1-a · O esqueleto
