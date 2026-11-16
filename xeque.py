@@ -293,9 +293,14 @@ resp() { [ -n "$RESPOSTA" ] || falha "essa é uma pergunta — use: responder SU
          [ "$RESPOSTA" = "$(norm "$1")" ] || { quase "$1"; falha "${2:-resposta \"$RESPOSTA\" não confere}"; }; }
 resp_arquivo() { [ -n "$RESPOSTA" ] || falha "essa é uma pergunta — use: responder NOME";
          [ "$(basename -- "$RESPOSTA")" = "$1" ] || { quase "$1"; falha "não é \"$RESPOSTA\""; }; }
-resp_num() { [ -n "$RESPOSTA" ] || falha "essa é uma pergunta — use: responder NUMERO";
-         awk -v a="${RESPOSTA/,/.}" -v b="$1" -v t="${2:-0.05}" 'BEGIN{d=a-b; if(d<0)d=-d; exit !(a ~ /^-?[0-9.]+$/ && d<=t)}' \
-           || falha "$RESPOSTA não confere"; }
+num_bate() { awk -v a="${1/,/.}" -v b="$2" -v t="$3" 'BEGIN{d=a-b; if(d<0)d=-d; exit !(a ~ /^-?[0-9.]+$/ && d<=t)}'; }
+resp_num() { [ -n "$RESPOSTA" ] || falha "essa é uma pergunta — use: responder NUMERO"
+         num_bate "$RESPOSTA" "$1" "${2:-0.05}" && return 0
+         # 7.3mm, 12 %: o número bate e só sobrou a unidade → quase, não gasta tentativa
+         local n; n=$(printf '%s' "$RESPOSTA" | sed -E 's/^(-?[0-9.,]+) *[[:alpha:]%°/²³]+$/\1/')
+         [ "$n" != "$RESPOSTA" ] && num_bate "$n" "$1" "${2:-0.05}" && {
+           printf '  \033[33m≈\033[0m quase: o número bate, mas responda só ele (sem unidade) — não contou\n'; exit 3; }
+         falha "$RESPOSTA não confere"; }
 em() { [ "$CWD" = "$ARENA${1:+/$1}" ] || falha "você está em ${CWD/#$ARENA/~}, não em ~/$1"; }
 existe() { [ -e "$1" ] || falha "$1 não existe"; }
 sumiu() { [ ! -e "$1" ] || falha "$1 ainda existe"; }

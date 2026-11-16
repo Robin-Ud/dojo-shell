@@ -48,7 +48,9 @@ obrigatório; o resumo de cada ficha vai no topo da missão), blocos ```` ```set
 (SETUP_PRELUDE). Check tem `resp`, `resp_num`,
 `resp_arquivo`, `em`, `existe`, `sumiu`, `nenhum`, `usou`, `intacto`,
 `intacto_exceto`, `falha` (CHECK_PRELUDE); `$ORIG` = cópia intocada pós-setup.
-Item é pergunta se o check chama `resp*`.
+Item é pergunta se o check chama `resp*`. Resposta certa no conteúdo e errada só
+no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 =
+"quase", que não gasta tentativa.
 
 ## Regras
 - Mexeu em conteúdo → `./xeque.sh validar` tem que dar 0 falhas: arena crua
