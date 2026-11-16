@@ -650,3 +650,758 @@ secao section "Agradecimentos" sem "Agradecimentos sumiu do sumário"
 secao section "Atividades"
 no_pdf "À equipe do viveiro, pela paciência com as perguntas."
 ```
+
+## x2-a · Ênfase
+> etapa: 2
+> tipo: fazer
+> requer: latexmk, pdftotext, pdftohtml
+> fichas: emph, textbf
+
+No papel, quem grita usa MAIÚSCULA. Na tipografia, o destaque é o **itálico**, e
+no LaTeX você não escolhe o itálico: diz que aquilo é **ênfase**.
+
+  \emph{na sexta}         ênfase: o LaTeX decide a forma (aqui, itálico)
+  \textit{Mentha}         itálico, porque sim (convenção, não destaque)
+  \textbf{Aviso:}         negrito
+
+A diferença aparece dentro de um trecho que já é itálico: o `\emph` volta pro
+**reto**, pra continuar se destacando. O `\textit` continua itálico e a palavra
+some no meio.
+
+  \textit{Regue cedo, \emph{nunca} no sol.}      → Regue cedo, nunca no sol.
+                                                   (itálico)  (reto) (itálico)
+
+Regra de bolso: `\emph` pra destaque, `\textit`/`\textbf` quando a forma é a
+convenção (nome científico, rótulo).
+
+MISSÃO: o aviso da geladeira grita em maiúscula. Deixe como no `objetivo.pdf`:
+"Aviso:" em negrito, e as palavras gritadas em minúscula, com ênfase.
+
+> dica: são duas coisas: o rótulo do começo muda de forma, e as palavras gritadas viram destaque
+> dica: o rótulo é negrito porque sim; o destaque é ênfase, e o comando da ênfase não diz "itálico"
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \begin{document}
+> solucao: \textbf{Aviso:} a geladeira será desligada \emph{na sexta} para o degelo.
+> solucao: Tire \emph{tudo} que for seu até quinta à noite.
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+AVISO: a geladeira será desligada NA SEXTA para o degelo.
+Tire TUDO que for seu até quinta à noite.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+\textbf{Aviso:} a geladeira será desligada \emph{na sexta} para o degelo.
+Tire \emph{tudo} que for seu até quinta à noite.
+\end{document}
+X
+```
+
+```check
+compila
+fora_do_pdf "NA SEXTA" "ainda tem maiúscula gritando"
+fora_do_pdf "TUDO" "ainda tem maiúscula gritando"
+fonte "Aviso:" negrito
+fonte "na sexta" italico
+fonte "tudo" italico
+fonte "para o degelo." reto "só as palavras destacadas mudam: o resto fica reto"
+usou_tex '\\emph\{' "o destaque é ênfase: veja ficha emph"
+```
+
+## x2-b · Listas
+> etapa: 2
+> tipo: fazer
+> requer: latexmk, pdftotext
+> fichas: itemize, enumerate
+
+Lista é um **ambiente**: abre com `\begin`, fecha com `\end`, e cada coisa
+começa com `\item`.
+
+  \begin{itemize}             • Sacolas
+  \item Sacolas               • Troco
+  \item Troco
+  \end{itemize}
+
+  \begin{enumerate}           1. Estender a lona
+  \item Estender a lona       2. Montar a banca
+  \item Montar a banca
+  \end{enumerate}
+
+`itemize` põe marcador; `enumerate` numera sozinho, e o número se ajeita quando
+você insere ou tira um item. Lista dentro de lista também vale: o `\begin` vai
+dentro de um `\item`, e o marcador de dentro muda sozinho (• vira –, 1. vira (a)).
+
+O que não é lista: "- item" ou "1)" digitados. Pro LaTeX isso é texto corrido,
+e sem linha em branco ele junta tudo num parágrafo só.
+
+MISSÃO: o recado da feira está em texto corrido. Faça como no `objetivo.pdf`: o
+que levar numa lista com marcador, a montagem numa lista numerada (um item por
+coisa, com inicial maiúscula).
+
+> dica: o que levar não tem ordem; a montagem tem: são dois tipos de lista
+> dica: cada coisa da lista começa com o mesmo comando, e a frase que apresenta a lista fica fora dela
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \begin{document}
+> solucao: Para a feira de trocas, levar:
+> solucao: \begin{itemize}
+> solucao: \item Sacolas
+> solucao: \item Banca dobrável
+> solucao: \item Troco
+> solucao: \end{itemize}
+> solucao: Montagem, nesta ordem:
+> solucao: \begin{enumerate}
+> solucao: \item Estender a lona
+> solucao: \item Montar a banca
+> solucao: \item Pendurar os cartazes
+> solucao: \end{enumerate}
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+Para a feira de trocas, levar: sacolas, banca dobrável e troco.
+
+Montagem, nesta ordem: estender a lona, montar a banca, pendurar os cartazes.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+Para a feira de trocas, levar:
+\begin{itemize}
+\item Sacolas
+\item Banca dobrável
+\item Troco
+\end{itemize}
+Montagem, nesta ordem:
+\begin{enumerate}
+\item Estender a lona
+\item Montar a banca
+\item Pendurar os cartazes
+\end{enumerate}
+\end{document}
+X
+```
+
+```check
+compila
+usou_tex '\\begin\{itemize\}' "falta a lista com marcador"
+usou_tex '\\begin\{enumerate\}' "falta a lista numerada"
+[ "$(_pdftxt | grep -o '•' | wc -l)" = 3 ] || falha "a lista com marcador tem que ter 3 itens"
+no_pdf "Banca dobrável"
+no_pdf "1. Estender a lona" "a montagem tem que sair numerada: 1. Estender a lona"
+no_pdf "3. Pendurar os cartazes"
+```
+
+## x2-c · Aspas, traços e título
+> etapa: 2
+> tipo: fazer
+> requer: latexmk, pdftotext
+> fichas: aspas, tracos, til, maketitle
+
+O teclado tem uma aspa só, reta. A tipografia tem duas, curvas: a que abre e a
+que fecha. No LaTeX:
+
+  ``traga uma coisa''      → “traga uma coisa”    (dois acentos graves, dois apóstrofos)
+  "traga uma coisa"        → ”traga uma coisa”    (a reta sai "fechando" dos dois lados)
+
+Traço também são três, e o LaTeX monta juntando hífens:
+
+  guarda-chuva     -     hífen
+  9--12h           --    meia-risca: intervalo (9–12h, p. 3–5)
+  outono --- e     ---   travessão: aposto, diálogo (—)
+
+E o `~` é um espaço que **não quebra** a linha: `R\$~30`, `Fig.~2`.
+
+O título não se monta com negrito e `\\`. Você diz o que é cada coisa no
+preâmbulo e pede o bloco com `\maketitle`:
+
+  \title{Feira de trocas}
+  \author{Comissão da república}
+  \date{10 de maio de 2026}       sem \date, sai a data de hoje
+  \begin{document}
+  \maketitle
+
+MISSÃO: o convite da feira tem título, autor e data como linhas soltas, aspas
+retas e hífen fazendo papel de travessão e de intervalo. Deixe como no
+`objetivo.pdf`.
+
+> dica: são três consertos: o bloco do título, as aspas e os dois traços (um separa o subtítulo, o outro é um intervalo de horas)
+> dica: título, autor e data vão no preâmbulo e um comando monta o bloco; veja `ficha maketitle`, `ficha aspas` e `ficha tracos`
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \title{Feira de trocas --- edição de outono}
+> solucao: \author{Comissão da república}
+> solucao: \date{10 de maio de 2026}
+> solucao: \begin{document}
+> solucao: \maketitle
+> solucao: A regra é simples: ``traga uma coisa, leve uma coisa''. Funciona das 9--12h, no quintal.
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+Feira de trocas - edição de outono
+
+Comissão da república
+
+10 de maio de 2026
+
+A regra é simples: "traga uma coisa, leve uma coisa". Funciona das 9-12h, no quintal.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\title{Feira de trocas --- edição de outono}
+\author{Comissão da república}
+\date{10 de maio de 2026}
+\begin{document}
+\maketitle
+A regra é simples: ``traga uma coisa, leve uma coisa''. Funciona das 9--12h, no quintal.
+\end{document}
+X
+```
+
+```check
+compila
+usou_tex '\\maketitle' "o bloco do título é o \\maketitle"
+usou_tex '\\title\{' "falta dizer qual é o título (\\title)"
+usou_tex '\\author\{' "falta dizer quem escreve (\\author)"
+no_pdf "Feira de trocas — edição de outono" "o título tem travessão (—), não hífen"
+no_pdf "Comissão da república"
+no_pdf "10 de maio de 2026"
+nao_usou_tex '"' "ainda tem aspa reta no .tex"
+no_pdf "“traga uma coisa, leve uma coisa”" "as aspas têm que abrir “ e fechar ”"
+no_pdf "das 9–12h" "intervalo é meia-risca (–), não hífen"
+```
+
+## x2-erro · 400 · A lista que não compila
+> etapa: 2
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+A lista do material da faxina não compila. Leia o erro e arrume, sem mudar o
+texto.
+
+> tags: erro, lista
+> dica: rode `compilar` e leia a mensagem inteira: o próprio LaTeX sugere o que está faltando
+> dica: dentro de uma lista, cada coisa começa com um comando; veja `ficha itemize`
+> solucao: sed -i '/^\\begin{itemize}/,/^\\end{itemize}/{/^\\/!s/^/\\item /}' main.tex
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+Material da faxina geral:
+\begin{itemize}
+Vassoura e rodo
+Balde e pano de chão
+Água sanitária
+\end{itemize}
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+Material da faxina geral:
+\begin{itemize}
+\item Vassoura e rodo
+\item Balde e pano de chão
+\item Água sanitária
+\end{itemize}
+\end{document}
+X
+```
+
+```check
+compila
+[ "$(_pdftxt | grep -o '•' | wc -l)" = 3 ] || falha "a lista tem que ter 3 itens, um por linha"
+no_pdf "Vassoura e rodo"
+no_pdf "Balde e pano de chão"
+no_pdf "Água sanitária"
+```
+
+## x2-italico · 450 · Nome científico
+> etapa: 2
+> tipo: fazer
+> requer: latexmk, pdftotext, pdftohtml
+
+O texto do canteiro novo vai pro relatório da horta, e nome científico tem regra:
+**gênero e espécie em itálico**, o resto do texto normal. Deixe como no
+`objetivo.pdf`.
+
+> tags: enfase, fonte
+> dica: só os nomes em latim mudam de forma; o parêntese e o resto da frase ficam como estão
+> dica: aqui a forma é convenção, não destaque; veja `ficha textbf` (e a `ficha emph`, pra saber a diferença)
+> solucao: sed -i -E 's/(Mentha spicata|Ocimum basilicum)/\\textit{\1}/' main.tex
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+No canteiro novo, a hortelã (Mentha spicata) fica longe do manjericão
+(Ocimum basilicum): ela se espalha pela raiz e toma o espaço dos outros.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+No canteiro novo, a hortelã (\textit{Mentha spicata}) fica longe do manjericão
+(\textit{Ocimum basilicum}): ela se espalha pela raiz e toma o espaço dos outros.
+\end{document}
+X
+```
+
+```check
+compila
+fonte "Mentha spicata" italico
+fonte "Ocimum basilicum" italico
+fonte "se espalha pela raiz" reto "só o nome científico vai em itálico"
+fonte "No canteiro novo, a hortelã" reto "só o nome científico vai em itálico"
+```
+
+## x2-aspas · 500 · Aspas que só fecham
+> etapa: 2
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+Os lemas da cozinha saíram no PDF com as duas aspas iguais, as duas "fechando".
+Arrume pra abrirem e fecharem como no `objetivo.pdf`.
+
+> tags: aspas
+> dica: olhe de perto as aspas do objetivo: a de abrir e a de fechar são desenhos diferentes, e a do teclado é uma só
+> dica: o LaTeX tem um jeito de digitar a aspa que abre e outro pra que fecha; veja `ficha aspas`
+> solucao: sed -i -E "s/\"([^\"]*)\"/\`\`\1''/g" main.tex
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+O lema da cozinha é "quem cozinha não lava". Na semana de prova,
+vale o "cada um por si".
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+O lema da cozinha é ``quem cozinha não lava''. Na semana de prova,
+vale o ``cada um por si''.
+\end{document}
+X
+```
+
+```check
+compila
+nao_usou_tex '"' "ainda tem aspa reta no .tex"
+no_pdf "“quem cozinha não lava”" "as aspas têm que abrir “ e fechar ”"
+no_pdf "“cada um por si”" "as aspas têm que abrir “ e fechar ”"
+```
+
+## x2-lista · 550 · Tracinho não é lista
+> etapa: 2
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+A lista da vaquinha do churrasco foi digitada com tracinho e saiu tudo emendado
+numa linha. Faça como no `objetivo.pdf`: uma lista de verdade.
+
+> tags: lista
+> dica: compare o arquivo com o PDF: as quebras de linha que você vê no .tex sumiram, porque pro LaTeX aquilo é um parágrafo
+> dica: lista com marcador é um ambiente, e o marcador sai sozinho; o tracinho digitado vai embora
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \begin{document}
+> solucao: Lista da vaquinha do churrasco:
+> solucao: \begin{itemize}
+> solucao: \item Carvão
+> solucao: \item Pão de alho
+> solucao: \item Linguiça
+> solucao: \item Gelo
+> solucao: \end{itemize}
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+Lista da vaquinha do churrasco:
+- Carvão
+- Pão de alho
+- Linguiça
+- Gelo
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+Lista da vaquinha do churrasco:
+\begin{itemize}
+\item Carvão
+\item Pão de alho
+\item Linguiça
+\item Gelo
+\end{itemize}
+\end{document}
+X
+```
+
+```check
+compila
+usou_tex '\\begin\{itemize\}' "ainda não é uma lista de verdade"
+nao_usou_tex '^[[:space:]]*(\\item[[:space:]]*)?-[[:space:]]' "ainda tem tracinho digitado: o marcador sai sozinho"
+[ "$(_pdftxt | grep -o '•' | wc -l)" = 4 ] || falha "a lista tem que ter 4 itens"
+no_pdf "Pão de alho"
+no_pdf "Linguiça"
+```
+
+## x2-tracos · 600 · Três traços
+> etapa: 2
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+O aviso do mutirão usa o mesmo tracinho pra tudo. No `objetivo.pdf`, cada traço
+tem o tamanho da sua função. Arrume.
+
+> tags: tracos
+> dica: o objetivo tem três tamanhos de traço; ache, pra cada traço do arquivo, qual é a função dele ali
+> dica: o LaTeX monta os traços maiores juntando hífens; veja `ficha tracos`
+> solucao: sed -i 's/8-11h/8--11h/; s/3-5/3--5/; s/ - / --- /g' main.tex
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+Mutirão da horta: sábado, das 8-11h. O passo a passo está nas páginas 3-5
+do caderno de campo.
+
+A composteira - que já tem dois anos - precisa de uma tampa nova. Traga
+luva e guarda-chuva.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+Mutirão da horta: sábado, das 8--11h. O passo a passo está nas páginas 3--5
+do caderno de campo.
+
+A composteira --- que já tem dois anos --- precisa de uma tampa nova. Traga
+luva e guarda-chuva.
+\end{document}
+X
+```
+
+```check
+compila
+no_pdf "das 8–11h" "intervalo de horas é meia-risca (–)"
+no_pdf "páginas 3–5" "intervalo de páginas é meia-risca (–)"
+no_pdf "composteira — que já tem dois anos — precisa" "o aposto vai entre travessões (—)"
+no_pdf "guarda-chuva" "guarda-chuva é palavra composta: hífen"
+```
+
+## x2-numerada · 650 · Passo que faltou
+> etapa: 2
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+No passo a passo de trocar o botijão faltou um passo, logo depois de soltar a
+mangueira: **Confira se o anel de borracha do regulador está inteiro.** Ponha
+ele no lugar, como no `objetivo.pdf`, de um jeito que da próxima vez ninguém
+precise renumerar nada à mão.
+
+> tags: lista
+> dica: se os números estão digitados, inserir um passo obriga a mexer em todos os de baixo; quem pode numerar por você?
+> dica: veja `ficha enumerate`: os números digitados saem, e cada passo vira um item
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \begin{document}
+> solucao: Como trocar o botijão:
+> solucao: \begin{enumerate}
+> solucao: \item Feche o registro do botijão vazio.
+> solucao: \item Solte a mangueira girando a borboleta.
+> solucao: \item Confira se o anel de borracha do regulador está inteiro.
+> solucao: \item Encaixe o regulador no botijão cheio.
+> solucao: \item Abra o registro devagar e passe espuma de sabão na conexão.
+> solucao: \end{enumerate}
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+Como trocar o botijão:
+
+1) Feche o registro do botijão vazio.
+
+2) Solte a mangueira girando a borboleta.
+
+3) Encaixe o regulador no botijão cheio.
+
+4) Abra o registro devagar e passe espuma de sabão na conexão.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+Como trocar o botijão:
+\begin{enumerate}
+\item Feche o registro do botijão vazio.
+\item Solte a mangueira girando a borboleta.
+\item Confira se o anel de borracha do regulador está inteiro.
+\item Encaixe o regulador no botijão cheio.
+\item Abra o registro devagar e passe espuma de sabão na conexão.
+\end{enumerate}
+\end{document}
+X
+```
+
+```check
+compila
+usou_tex '\\begin\{enumerate\}' "os números ainda são digitados: quem numera sozinho é a lista numerada"
+nao_usou_tex '^[[:space:]]*(\\item[[:space:]]*)?[0-9]+[).]' "ainda tem número digitado no .tex"
+no_pdf "1. Feche o registro do botijão vazio."
+no_pdf "3. Confira se o anel de borracha do regulador está inteiro." "o passo novo tem que ser o 3"
+no_pdf "4. Encaixe o regulador no botijão cheio."
+no_pdf "5. Abra o registro devagar e passe espuma de sabão na conexão."
+```
+
+## x2-titulo · 700 · Data que muda sozinha
+> etapa: 2
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+O título do relatório foi montado à mão, com negrito e `\\`, e a data é o
+`\today`: cada vez que alguém compila, o relatório "fica" de um dia diferente.
+Faça como no `objetivo.pdf`: título de verdade, com a data do relatório fixa,
+**15 de março de 2026**.
+
+> tags: titulo
+> dica: título, autor e data são informações do documento: o lugar delas é o preâmbulo, e um comando só monta o bloco
+> dica: sem dizer a data, o bloco do título usa a de hoje; veja `ficha maketitle`
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \title{Relatório da horta comunitária}
+> solucao: \author{Comissão da horta}
+> solucao: \date{15 de março de 2026}
+> solucao: \begin{document}
+> solucao: \maketitle
+> solucao: O canteiro de ervas rendeu doze maços de cebolinha no primeiro mês.
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+\begin{center}
+{\Large\textbf{Relatório da horta comunitária}}\\
+Comissão da horta\\
+\today
+\end{center}
+O canteiro de ervas rendeu doze maços de cebolinha no primeiro mês.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\title{Relatório da horta comunitária}
+\author{Comissão da horta}
+\date{15 de março de 2026}
+\begin{document}
+\maketitle
+O canteiro de ervas rendeu doze maços de cebolinha no primeiro mês.
+\end{document}
+X
+```
+
+```check
+compila
+nao_usou_tex '\\today' "ainda tem \\today: a data muda a cada compilação"
+nao_usou_tex '\\(textbf|Large|begin\{center\})' "o título ainda está montado à mão (negrito, tamanho, center)"
+usou_tex '\\maketitle' "o bloco do título é o \\maketitle"
+usou_tex '\\title\{' "falta o \\title"
+usou_tex '\\author\{' "falta o \\author"
+no_pdf "Relatório da horta comunitária"
+no_pdf "Comissão da horta"
+no_pdf "15 de março de 2026" "a data tem que ser 15 de março de 2026"
+no_pdf "O canteiro de ervas rendeu doze maços de cebolinha no primeiro mês."
+```
+
+## x2-til · 750 · O número desgarrado
+> etapa: 2
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+O aviso da reforma sai em duas colunas pro mural, e no PDF o "Fig." ficou no fim
+de uma linha e o "2" desceu pra outra. Nenhum número pode se separar de quem ele
+acompanha: **R$ 30**, **sala 12** e **Fig. 2** ficam sempre juntos, quebre a
+linha onde quebrar (a coluna é estreita: mexeu no texto, a quebra muda). Não mude
+o texto.
+
+> tags: espaco
+> dica: o espaço comum é um lugar onde o LaTeX pode quebrar a linha; você quer um espaço onde ele não possa
+> dica: veja `ficha til`: o mesmo conserto vale pros três
+> solucao: sed -i 's/R\\\$ 30/R\\$~30/; s/sala 12/sala~12/; s/Fig\. 2/Fig.~2/' main.tex
+
+```setup
+arq main.tex <<'X'
+\documentclass[twocolumn]{article}
+\begin{document}
+A vaquinha da reforma do quintal ficou em R\$ 30
+por morador, pagos até o fim do mês. A planta do quintal novo está pendurada na sala 12
+do bloco de engenharia, e o orçamento detalhado aparece na Fig. 2 do relatório
+que circulou no grupo.
+\end{document}
+X
+alvo <<'X'
+\documentclass[twocolumn]{article}
+\begin{document}
+A vaquinha da reforma do quintal ficou em R\$~30
+por morador, pagos até o fim do mês. A planta do quintal novo está pendurada na sala~12
+do bloco de engenharia, e o orçamento detalhado aparece na Fig.~2 do relatório
+que circulou no grupo.
+\end{document}
+X
+```
+
+```check
+compila
+usou_tex 'R\\\$~30' "R\$ e 30 ainda podem se separar"
+usou_tex 'sala~12' "sala e 12 ainda podem se separar"
+usou_tex 'Fig\.~2' "Fig. e 2 ainda podem se separar"
+pdftotext -enc UTF-8 "$PDF" - | grep -qE '(R\$|sala|Fig\.)[[:space:]]*$' && falha "ainda tem número separado na quebra de linha"
+no_pdf "por morador, pagos até o fim do mês."
+no_pdf "do relatório que circulou no grupo."
+```
+
+## x2-aninhada · 800 · Lista dentro de lista
+> etapa: 2
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+Na escala da faxina, as tarefas de cada cômodo foram digitadas com "(a)" e "(b)"
+como se fossem itens soltos, e a numeração dos cômodos ficou 1, 4. Faça como no
+`objetivo.pdf`: cômodos numerados, tarefas de cada cômodo numa lista de dentro.
+Sem letra digitada.
+
+> tags: lista
+> dica: as tarefas são parte do cômodo: a lista delas mora dentro do item do cômodo
+> dica: uma lista numerada dentro de outra troca 1. por (a) sozinha; veja `ficha enumerate`
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \begin{document}
+> solucao: Escala da faxina de sábado:
+> solucao: \begin{enumerate}
+> solucao: \item Cozinha
+> solucao:   \begin{enumerate}
+> solucao:   \item Lavar a louça acumulada
+> solucao:   \item Limpar o fogão
+> solucao:   \end{enumerate}
+> solucao: \item Banheiro
+> solucao:   \begin{enumerate}
+> solucao:   \item Esfregar o box
+> solucao:   \item Trocar as toalhas
+> solucao:   \end{enumerate}
+> solucao: \end{enumerate}
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+Escala da faxina de sábado:
+\begin{enumerate}
+\item Cozinha
+\item (a) Lavar a louça acumulada
+\item (b) Limpar o fogão
+\item Banheiro
+\item (a) Esfregar o box
+\item (b) Trocar as toalhas
+\end{enumerate}
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+Escala da faxina de sábado:
+\begin{enumerate}
+\item Cozinha
+  \begin{enumerate}
+  \item Lavar a louça acumulada
+  \item Limpar o fogão
+  \end{enumerate}
+\item Banheiro
+  \begin{enumerate}
+  \item Esfregar o box
+  \item Trocar as toalhas
+  \end{enumerate}
+\end{enumerate}
+\end{document}
+X
+```
+
+```check
+compila
+nao_usou_tex '\((a|b)\)' "ainda tem letra digitada: a lista de dentro põe (a) e (b) sozinha"
+[ "$(_tex | grep -c '\\begin{enumerate}')" -ge 3 ] || falha "cada cômodo precisa da sua lista de tarefas, dentro do item dele"
+no_pdf "1. Cozinha (a) Lavar a louça acumulada (b) Limpar o fogão 2. Banheiro (a) Esfregar o box (b) Trocar as toalhas" \
+  "não saiu como no objetivo: 1. Cozinha (a) (b) 2. Banheiro (a) (b)"
+```
+
+## x2-emph-dentro · 850 · A palavra que sumiu
+> etapa: 2
+> tipo: arrumar
+> requer: latexmk, pdftotext, pdftohtml
+
+No caderno da horta, o **nunca** estava sublinhado com força. Na citação do
+relatório, inclinada, ele sumiu no meio do resto. Faça a palavra se destacar como
+no `objetivo.pdf`, sem escolher a forma da letra à mão: diga que é destaque e
+deixe o LaTeX decidir.
+
+> tags: enfase, fonte
+> dica: o comando da palavra diz "itálico", e itálico dentro de itálico não muda nada; qual comando diz "destaque" em vez de uma forma?
+> dica: veja `ficha emph`: o que ele faz dentro de um trecho que já está inclinado
+> solucao: sed -i 's/\\textit{nunca}/\\emph{nunca}/' main.tex
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+Na primeira página do caderno da horta, alguém escreveu:
+
+\textit{Regue de manhã cedo ou no fim da tarde, \textit{nunca} no sol forte,
+e não deixe a mangueira no chão.}
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+Na primeira página do caderno da horta, alguém escreveu:
+
+\textit{Regue de manhã cedo ou no fim da tarde, \emph{nunca} no sol forte,
+e não deixe a mangueira no chão.}
+\end{document}
+X
+```
+
+```check
+compila
+nao_usou_tex '\\(textup|upshape|textrm|textnormal|rmfamily)' "você escolheu a forma à mão: diga que é destaque e deixe o LaTeX decidir"
+fonte "nunca" reto "o nunca ainda some no meio do itálico"
+fonte "Regue de manhã cedo ou no fim da tarde," italico "a citação tem que continuar em itálico"
+fonte "e não deixe a mangueira no chão." italico "a citação tem que continuar em itálico"
+fonte "Na primeira página do caderno da horta" reto
+```

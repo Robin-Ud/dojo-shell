@@ -156,3 +156,120 @@ instalação: A4 numa máquina, carta (letter) em outra.
   pacote    left=3cm, right=2cm, top=3cm, bottom=2cm: as margens da ABNT
   cuidado   o a4paper só na \documentclass muda a mancha do texto; a folha do PDF pode
             continuar a padrão da instalação. Com geometry não tem dúvida
+
+## emph · 1984
+> etapa: 2
+> resumo: \emph diz "isto é destaque"; o LaTeX escolhe a forma (itálico, ou reto dentro do itálico)
+
+Na máquina de escrever, destaque era sublinhado; na tipografia, sempre foi o
+itálico. O `\emph` vem do LaTeX dos anos 80 e segue a ideia do Lamport: você diz
+o que a palavra **é** (destacada), não como ela fica. Por isso ele se adapta:
+num texto reto, sai itálico; dentro de um trecho que já é itálico, volta pro
+reto, pra continuar se destacando.
+
+  núcleo    \emph{palavra} · {\em palavra} (a forma de declaração, vale até fechar o grupo)
+  núcleo    dentro de \textit, de \itshape ou de outro \emph: sai reto
+  cuidado   destaque é pra poucas palavras: um parágrafo inteiro em \emph não destaca nada.
+            Nome científico e palavra estrangeira são convenção de forma: \textit
+
+## textbf · 1994
+> etapa: 2
+> resumo: \textbf, \textit, \textsc, \texttt: escolhem a forma da letra, sem dizer por quê
+
+O TeX de 1978 trocava a fonte com `\bf`, `\it`, `\tt`, que não se somam: `{\bf\it x}`
+sai só itálico, porque o segundo troca a fonte inteira. No fim dos anos 80, o
+Frank Mittelbach e o Rainer Schöpf criaram o NFSS (New Font Selection Scheme),
+que separa família, série (negrito) e forma (itálico). No LaTeX2e de 1994 isso
+virou `\textbf{}`, `\textit{}` e companhia, que combinam: `\textbf{\textit{x}}`
+sai negrito e itálico.
+
+  núcleo    \textbf negrito · \textit itálico · \textsc Versalete · \texttt máquina de escrever · \textup reto
+  núcleo    \bfseries, \itshape: as formas de declaração, pra um ambiente ou grupo inteiro
+  cuidado   \bf e \it são do TeX antigo: não se somam e o LaTeX só aceita por compatibilidade.
+            E negrito não é título: título é \section
+
+## itemize · 1984
+> etapa: 2
+> resumo: lista com marcador: \begin{itemize} e um \item por coisa
+
+Os ambientes de lista são do LaTeX original do Lamport: você diz que é uma lista
+e o LaTeX cuida do recuo, do espaço entre itens e do marcador. Cada coisa começa
+com `\item`; texto solto dentro da lista dá o erro "Something's wrong--perhaps a
+missing \item".
+
+  núcleo    \begin{itemize} \item ... \end{itemize}
+  núcleo    lista dentro de lista: o \begin vai dentro de um \item; o marcador muda sozinho (• – * ·), até 4 níveis
+  núcleo    \item[--] troca o marcador só daquele item · description: \item[Termo] explicação
+  pacote    enumitem (Javier Bezos, anos 2000): \begin{itemize}[noitemsep] cola os itens, label= troca o marcador
+  cuidado   "- item" digitado no texto não é lista: o LaTeX emenda tudo num parágrafo só
+
+## enumerate · 1984
+> etapa: 2
+> resumo: lista numerada: o número sai sozinho e se ajeita quando você insere um item
+
+Mesmo ambiente de lista, com contador: cada `\item` soma um. Inseriu um passo no
+meio? Os de baixo renumeram sozinhos. Dentro de outra lista numerada, o formato
+muda por nível.
+
+  núcleo    níveis: 1. → (a) → i. → A. (até 4)
+  núcleo    \label{x} num \item e \ref{x} no texto: "veja o passo~\ref{x}" acompanha a renumeração
+  pacote    enumitem: [label=\alph*)] sai a) b) · [start=5] começa do 5 · [resume] continua a lista anterior
+  cuidado   número digitado à mão ("1)", "2.") não renumera: inseriu um passo, conserta tudo na mão
+
+## aspas · 1978
+> etapa: 2
+> resumo: `` abre e '' fecha; a " reta do teclado sai "fechando" dos dois lados
+
+A máquina de escrever tinha uma aspa só, reta, pra economizar tecla. A
+tipografia sempre teve duas, curvas: “ abre e ” fecha. Nas fontes que o Knuth
+desenhou pro TeX, dois acentos graves seguidos (``) viram “ e dois apóstrofos
+('') viram ”, como uma ligadura. A " reta sai como ” nos dois lados.
+
+  núcleo    ``texto'' → “texto” · `texto' → ‘texto’ (aspas simples, pra citação dentro de citação)
+  pacote    csquotes (Philipp Lehman, anos 2000): \enquote{texto} escolhe as aspas da língua e aninha certo
+  pacote    com babel em português, a " vira atalho ("- hífen que deixa quebrar, "< e "> pra « »)
+  cuidado   no teclado ABNT2 o acento grave é tecla morta: aperte ` e depois espaço,
+            senão ele espera uma vogal (e `a vira à)
+
+## tracos · 1978
+> etapa: 2
+> resumo: - hífen, -- meia-risca (10–12), --- travessão (—): três traços, três funções
+
+A tipografia tem três traços de tamanhos diferentes, e o teclado só tem um. O
+Knuth resolveu com ligadura nas fontes do TeX: dois hífens seguidos viram a
+meia-risca, três viram o travessão.
+
+  núcleo    -   hífen: palavra composta e quebra de sílaba (guarda-chuva)
+  núcleo    --  meia-risca: intervalo (9--12h, p.~3--5, 2020--2024)
+  núcleo    --- travessão: aposto e diálogo; em português, com espaço dos dois lados
+  núcleo    na matemática, $-1$ é o sinal de menos: outro desenho, do tamanho do +
+  cuidado   hífen no lugar de travessão sai curto e parece palavra composta;
+            e -- em palavra composta (guarda--chuva) fica errado do outro lado
+
+## til · 1978
+> etapa: 2
+> resumo: ~ é um espaço que não quebra a linha: R\$~30, Fig.~2, sala~12
+
+No TeX, o `~` é um "tie" (amarra): um espaço do tamanho normal onde a linha não
+pode quebrar. Serve pra número e o que ele acompanha não se separarem. Bônus: o
+TeX põe um espaço maior depois do ponto final, achando que a frase acabou; depois
+de abreviação no meio da frase ("Fig. 2", "Sr. Silva") o `~` ou o `\ ` corrigem isso.
+
+  núcleo    ~ não quebra · \  (barra e espaço): espaço normal que pode quebrar, depois de abreviação: Sr.\ Silva
+  núcleo    \, espaço fino: 10\,kg (o siunitx faz isso sozinho, na etapa 4)
+  núcleo    \@ antes do ponto, depois de maiúscula: "feito na USP\@." (aí é fim de frase de verdade)
+  cuidado   ~ não é pra "dar espaço": vários ~~~ seguidos é gambiarra. Espaço é \quad ou \hspace{1cm}
+
+## maketitle · 1984
+> etapa: 2
+> resumo: \title, \author e \date no preâmbulo; \maketitle monta o bloco do título
+
+O mesmo princípio da seção: você diz qual é o título, quem escreveu e a data, e
+a classe decide o desenho. Trocar de classe troca o desenho do título sem mexer
+numa linha do texto.
+
+  núcleo    \title{...} \author{A \and B} \date{...} no preâmbulo · \maketitle depois do \begin{document}
+  núcleo    sem \date sai a data de hoje (\today), que muda a cada compilação · \date{} some com ela
+  núcleo    \thanks{...} dentro do \author ou do \title: nota de rodapé (bolsa, e-mail)
+  classe    article: título no alto da 1ª página · report e book: página só dele (opções titlepage/notitlepage)
+  cuidado   trabalho com capa ABNT não usa o \maketitle: a capa e a folha de rosto vêm do abntex2 (etapa 7)
