@@ -964,3 +964,311 @@ printf '23.1\n22.8\n24.0\n25.3\n24.9\n23.7\n22.2\n21.9\n23.4\n24.6\n25.0\n24.4' 
 ```check
 resp 12
 ```
+
+## n4-a · Achar a linha
+> etapa: 4
+> fichas: grep
+
+O `grep` mostra só as linhas que casam com um padrão:
+
+  $ grep ERRO sistema.log        as linhas com ERRO
+  $ grep -i erro sistema.log     sem ligar pra maiúscula e minúscula
+  $ grep -v INFO sistema.log     as linhas SEM INFO (inverte)
+  $ grep -c ERRO sistema.log     só quantas linhas casaram
+  $ grep -n ERRO sistema.log     com o número da linha na frente
+
+Coloque o padrão entre aspas simples quando ele tiver espaço ou símbolo: `grep 'sala 3' log`.
+
+MISSÃO: quantas linhas do `sistema.log` são **avisos** (`AVISO`)?
+
+> dica: você não precisa ver as linhas, só saber quantas são
+> dica: o grep tem uma flag que conta (a inicial em inglês)
+> solucao: grep AVISO sistema.log | head -n 3
+> solucao: responder "$(grep -c AVISO sistema.log)"
+
+```setup
+awkr 'BEGIN{ semente(4); t=6*3600
+  for(i=1;i<=900;i++){ t+=5+int(rnd()*20); h=int(t/3600)%24; m=int(t%3600/60); s=t%60
+    r=rnd(); if(r<0.03) msg="ERRO leitura perdida na sala " (1+int(rnd()*8))
+    else if(r<0.12) msg="AVISO bateria fraca no sensor " (1+int(rnd()*8))
+    else msg="INFO leitura ok sala " (1+int(rnd()*8))
+    printf "2025-10-17 %02d:%02d:%02d %s\n", h,m,s,msg }}' > sistema.log
+```
+
+```check
+resp "$(grep -c AVISO "$ORIG/sistema.log")"
+```
+
+## n4-b · Colunas e caracteres
+> etapa: 4
+> fichas: cut, tr
+
+O `cut` corta cada linha e fica com as colunas que você pedir; o `tr` troca
+caractere por caractere:
+
+  $ cut -d, -f2 gastos.csv        a coluna 2 (separador: vírgula)
+  $ cut -d, -f2,4 gastos.csv      as colunas 2 e 4
+  $ tr ';' ',' < a.csv            troca todo ; por ,
+  $ tr -d '\r' < a.csv            apaga todo \r
+  $ tr 'ab' 'xy' < a.txt          a→x e b→y, na mesma passada
+
+O `tr` não abre arquivo: ele só lê a entrada, por isso o `<`.
+
+MISSÃO: a `planilha.csv` veio de uma planilha brasileira: separador `;` e
+vírgula nos decimais. Crie `dados.csv` igual a ela, mas com **`,` separando as
+colunas e ponto nos decimais**.
+
+> dica: são duas trocas ao mesmo tempo, e uma depende da outra: se fizer uma de cada vez, uma estraga a outra
+> dica: o tr troca vários caracteres numa passada só: o primeiro da lista vira o primeiro da outra, e assim por diante
+> solucao: head -n 3 planilha.csv
+> solucao: tr ',;' '.,' < planilha.csv > dados.csv
+
+```setup
+gera_estacao e.csv 2025 40 5
+tr ',.' ';,' < e.csv > planilha.csv
+rm e.csv
+```
+
+```check
+existe dados.csv
+tr ',;' '.,' < "$ORIG/planilha.csv" | cmp -s - dados.csv \
+  || falha "dados.csv devia ser a planilha com , no lugar de ; e . no lugar da vírgula decimal"
+intacto planilha.csv
+```
+
+## n4-c · Ordenar e contar
+> etapa: 4
+> fichas: sort, uniq
+
+  $ sort nomes.txt               em ordem alfabética
+  $ sort -n numeros.txt          em ordem de número (sem -n, 10 vem antes de 9)
+  $ sort -rn numeros.txt         do maior pro menor
+  $ sort -t, -k4 -n gastos.csv   pela coluna 4, separador vírgula
+  $ sort -u nomes.txt            em ordem e sem repetir
+  $ sort nomes.txt | uniq -c     quantas vezes cada um aparece
+
+O `uniq` só junta repetições **vizinhas**: quase sempre vem depois de um `sort`.
+A receita mais famosa do terminal: `sort | uniq -c | sort -rn` — o ranking.
+
+MISSÃO: em `gastos.csv`, qual **morador** (coluna 2) tem mais gastos lançados
+(mais linhas)?
+
+> dica: separe a coluna dos moradores e conte quantas vezes cada nome aparece
+> dica: cut pra coluna, sort pra juntar os iguais, uniq pra contar; depois ordene pela contagem
+> solucao: head -n 3 gastos.csv
+> solucao: cut -d, -f2 gastos.csv | sort | uniq -c | sort -rn | head -n 3
+> solucao: responder "$(tail -n +2 gastos.csv | cut -d, -f2 | sort | uniq -c | sort -rn | head -n 1 | tr -s ' ' | cut -d' ' -f3)"
+
+```setup
+gera_gastos gastos.csv 150 3
+```
+
+```check
+resp "$(tail -n +2 "$ORIG/gastos.csv" | cut -d, -f2 | sort | uniq -c | sort -rn | head -n 1 | awk '{print $2}')"
+```
+
+## n4-p1 · 650 · Quanto de gás
+> etapa: 4
+
+Quantos gastos da categoria **gas** tem em `gastos.csv`?
+
+> tags: grep
+> dica: cada gasto é uma linha; a categoria está no meio dela, entre vírgulas
+> dica: conte as linhas que casam; inclua as vírgulas no padrão pra não pegar outra coluna
+> solucao: head -n 3 gastos.csv
+> solucao: responder "$(grep -c ',gas,' gastos.csv)"
+
+```setup
+gera_gastos gastos.csv 200 6
+```
+
+```check
+resp "$(tail -n +2 "$ORIG/gastos.csv" | cut -d, -f3 | grep -cx gas)"
+```
+
+## n4-p2 · 700 · Gritando
+> etapa: 4
+
+Crie `AVISO.txt` com o mesmo texto de `aviso.txt`, mas **todo em maiúsculas**.
+
+> tags: tr
+> dica: é trocar cada letra minúscula pela maiúscula dela
+> dica: o tr conhece classes de caracteres com nome, entre [: e :]
+> solucao: cat aviso.txt
+> solucao: tr '[:lower:]' '[:upper:]' < aviso.txt > AVISO.txt
+
+```setup
+arq aviso.txt <<'FIM'
+reuniao da republica na sexta as 20h
+pauta: conta de luz, faxina do mes e a geladeira
+quem faltar lava a louca por uma semana
+FIM
+```
+
+```check
+existe AVISO.txt
+tr '[:lower:]' '[:upper:]' < "$ORIG/aviso.txt" | cmp -s - AVISO.txt || falha "AVISO.txt devia ser o aviso.txt todo em maiúsculas"
+```
+
+## n4-p3 · 750 · Só o que vale
+> etapa: 4
+
+O `servidor.conf` tem comentários (linhas que começam com `#`) e linhas em
+branco. Crie `ativo.conf` só com as linhas de configuração, na mesma ordem.
+
+> tags: grep
+> dica: são dois tipos de linha pra jogar fora; o grep sabe mostrar as que NÃO casam
+> dica: ^ é o começo da linha e $ o fim: ^$ é a linha vazia. Dá pra encadear dois grep
+> solucao: cat servidor.conf
+> solucao: grep -v '^#' servidor.conf | grep -v '^$' > ativo.conf
+
+```setup
+arq servidor.conf <<'FIM'
+# configuração do servidor da república
+# não mexa sem avisar no grupo
+
+porta=8080
+# porta antiga: 80
+nome=casa7
+
+# limite de usuários
+maximo=12
+tema=escuro
+# fim
+FIM
+```
+
+```check
+existe ativo.conf
+grep -v '^#' "$ORIG/servidor.conf" | grep -v '^$' | cmp -s - ativo.conf \
+  || falha "ativo.conf devia ter só as 4 linhas de configuração, sem comentário e sem linha vazia"
+```
+
+## n4-p4 · 800 · Quem mora aqui
+> etapa: 4
+
+Crie `moradores.txt` com o nome de cada morador que aparece em `gastos.csv`
+(coluna 2), **um por linha, em ordem alfabética, sem repetir** e sem o cabeçalho.
+
+> tags: cut, sort
+> dica: pegue a coluna, tire o cabeçalho, ordene sem repetidos
+> dica: o sort tem uma flag que já tira os repetidos
+> solucao: head -n 3 gastos.csv
+> solucao: tail -n +2 gastos.csv | cut -d, -f2 | sort -u > moradores.txt
+
+```setup
+gera_gastos gastos.csv 120 7
+```
+
+```check
+existe moradores.txt
+tail -n +2 "$ORIG/gastos.csv" | cut -d, -f2 | LC_ALL=C sort -u | cmp -s - moradores.txt \
+  || falha "moradores.txt devia ter cada morador uma vez só, em ordem, sem o cabeçalho"
+```
+
+## n4-p5 · 850 · O dia mais quente
+> etapa: 4
+
+Em `estacao.csv`, em que **data** a máxima (`tmax`, coluna 3) foi a mais alta?
+
+> tags: sort, cut
+> dica: ordene as linhas pela coluna da máxima, como número
+> dica: o sort precisa saber o separador e a coluna; a linha campeã fica numa ponta
+> solucao: head -n 3 estacao.csv
+> solucao: sort -t, -k3 -n estacao.csv | tail -n 1
+> solucao: responder "$(sort -t, -k3 -n estacao.csv | tail -n 1 | cut -d, -f1)"
+
+```setup
+gera_estacao estacao.csv 2025 120 2
+```
+
+```check
+resp "$(tail -n +2 "$ORIG/estacao.csv" | sort -t, -k3 -rn | head -n 1 | cut -d, -f1)"
+```
+
+## n4-p6 · 900 · Linhas do Windows
+> etapa: 4
+
+O `notas.csv` veio de um computador com Windows: cada linha termina com um `\r`
+escondido antes da quebra, e isso estraga a última coluna em qualquer conta.
+Crie `notas_unix.csv` igual, mas **sem nenhum `\r`**.
+
+> tags: tr
+> dica: o \r é um caractere só; você quer apagar todos, não trocar por outro
+> dica: o tr tem uma flag que apaga (delete)
+> solucao: head -n 2 notas.csv
+> solucao: tr -d '\r' < notas.csv > notas_unix.csv
+
+```setup
+printf 'aluno,nota\r\nana,7.5\r\nbia,8.0\r\ncaio,6.5\r\nduda,9.0\r\n' > notas.csv
+```
+
+```check
+existe notas_unix.csv
+printf 'aluno,nota\nana,7.5\nbia,8.0\ncaio,6.5\nduda,9.0\n' | cmp -s - notas_unix.csv \
+  || falha "notas_unix.csv devia ser o notas.csv sem nenhum \\r (e sem perder as quebras de linha)"
+```
+
+## n4-p7 · 950 · O dia mais movimentado
+> etapa: 4
+
+Em `gastos.csv`, em que **data** (coluna 5) foram lançados mais gastos?
+
+> tags: cut, sort, uniq
+> dica: é a mesma receita de ranking: separar a coluna, juntar os iguais, contar, ordenar pela contagem
+> dica: `cut ___ | sort | uniq -c | sort ___ | head -n 1`
+> solucao: head -n 3 gastos.csv
+> solucao: tail -n +2 gastos.csv | cut -d, -f5 | sort | uniq -c | sort -rn | head -n 3
+> solucao: responder "$(tail -n +2 gastos.csv | cut -d, -f5 | sort | uniq -c | sort -rn | head -n 1 | tr -s ' ' | cut -d' ' -f3)"
+
+```setup
+gera_gastos gastos.csv 150 8
+```
+
+```check
+resp "$(tail -n +2 "$ORIG/gastos.csv" | cut -d, -f5 | sort | uniq -c | sort -rn | head -n 1 | awk '{print $2}')"
+```
+
+## n4-p8 · 1000 · Uma vez só
+> etapa: 4
+
+O `inscritos.txt` tem um nome por linha, e muita gente se inscreveu mais de uma
+vez. **Quantos nomes** aparecem **exatamente uma vez**?
+
+> tags: sort, uniq
+> dica: o uniq sabe mostrar só as linhas que não se repetem — mas só olha a vizinha
+> dica: junte os iguais antes, filtre os únicos e conte
+> solucao: head inscritos.txt
+> solucao: responder "$(sort inscritos.txt | uniq -u | wc -l)"
+
+```setup
+awkr 'BEGIN{ semente(9)
+  split("ana bia caio duda edu fabi gabi hugo ines joao kaio lara malu nina otto paulo rita saulo tais vini",n," ")
+  for(i=1;i<=60;i++) print n[1+int(rnd()*rnd()*20)] }' > inscritos.txt
+```
+
+```check
+resp "$(sort "$ORIG/inscritos.txt" | uniq -u | wc -l)"
+```
+
+## n4-p9 · 1050 · Os três maiores do mercado
+> etapa: 4
+
+Crie `top3.txt` com os **3 maiores valores** (coluna 4) entre os gastos de
+**mercado** em `gastos.csv`: só os números, um por linha, do maior pro menor.
+
+> tags: grep, cut, sort, head
+> dica: são quatro passos encaixados: filtrar a categoria, separar o valor, ordenar, cortar
+> dica: o valor é número: o sort precisa saber, e precisa saber que é do maior pro menor
+> solucao: head -n 3 gastos.csv
+> solucao: grep ',mercado,' gastos.csv | cut -d, -f4 | sort -rn | head -n 3 > top3.txt
+
+```setup
+gera_gastos gastos.csv 150 11
+```
+
+```check
+existe top3.txt
+tail -n +2 "$ORIG/gastos.csv" | awk -F, '$3=="mercado"{print $4}' | sort -rn | head -n 3 | cmp -s - top3.txt \
+  || falha "top3.txt devia ter só os 3 maiores valores de mercado, um por linha, do maior pro menor"
+```
