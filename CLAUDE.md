@@ -61,6 +61,9 @@ no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 
   difíceis. A solução só aparece no `desisto`. O `validar` reprova dica com trecho
   entre crases ≥80% parecido com uma linha da solução, ou que contenha a resposta.
 - Pergunta com resposta única: ao gerar dado aleatório, garanta que não há empate.
+- Na trilha quem joga usa o busybox e o check usa o GNU: a resposta tem que bater
+  nos dois. Ex.: texto pra `wc -w` sem palavra só de acento (`é`, `à`), que o
+  `wc` do busybox não conta.
 - Setup determinístico e igual em qualquer awk: sorteio só com `awkr` +
   `semente(s)`/`rnd()` (o `rand()` muda entre gawk, mawk e busybox e a resposta
   fixa deixaria de bater). Nada de `$RANDOM`.
