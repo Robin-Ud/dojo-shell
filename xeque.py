@@ -608,6 +608,42 @@ def montar_arena(it: dict, path: dict | None = None, fichas: list[dict] = ()) ->
             f.write(render_ficha(fi))
     return raiz, arena, ctl
 
+def solucao_diff(it: dict, ctl: str) -> str:
+    """Latex: a solução de referência é o que muda nos arquivos, não o script que os
+    reescreve (`cat > main.tex <<EOF` ou um sed que ninguém digita editando).
+    Roda a solução numa cópia do orig e mostra as linhas trocadas; '' se não deu."""
+    ref = os.path.join(os.path.dirname(ctl), 'ref')
+    shutil.copytree(os.path.join(ctl, 'orig'), ref, symlinks=True)
+    try:
+        r = subprocess.run([BASH, '-c', it['solucao']], cwd=ref, capture_output=True, text=True)
+        if r.returncode != 0:
+            return ''
+        out = []
+        for dirpath, _, nomes in sorted(os.walk(ref)):
+            for nome in sorted(nomes):
+                novo = os.path.join(dirpath, nome)
+                rel = os.path.relpath(novo, ref)
+                try:
+                    with open(novo, encoding='utf-8') as f:
+                        depois = f.read().splitlines()
+                    with open(os.path.join(ctl, 'orig', rel), encoding='utf-8') as f:
+                        antes = f.read().splitlines()
+                except FileNotFoundError:
+                    antes = []
+                except UnicodeDecodeError:
+                    continue
+                for grupo in difflib.SequenceMatcher(None, antes, depois).get_grouped_opcodes(1):
+                    out.append(f"{C['b']}{rel}, linha {grupo[0][3] + 1}:{C['0']}")
+                    for op, i1, i2, j1, j2 in grupo:
+                        if op == 'equal':
+                            out += [f"{C['d']}    {l}{C['0']}" for l in antes[i1:i2]]
+                            continue
+                        out += [f"{C['r']}  - {l}{C['0']}" for l in antes[i1:i2]]
+                        out += [f"{C['g']}  + {l}{C['0']}" for l in depois[j1:j2]]
+        return '\n'.join(out) + '\n' if out else ''
+    finally:
+        shutil.rmtree(ref, ignore_errors=True)
+
 def env_arena(arena: str, ctl: str, inicio: str, trilha: bool = False, sistema: bool = False,
               tex: bool = False) -> dict:
     env = dict(os.environ)
@@ -665,6 +701,10 @@ def jogar(it: dict, modo: str, fichas: list[dict] = (), path: dict | None = None
             f"{C['d']} · dica · meta · reset · desisto{extra}{C['0']}\n")
     with open(os.path.join(ctl, 'meta.txt'), 'w') as f:
         f.write(meta)
+    ref = solucao_diff(it, ctl) if tex else ''
+    if ref:  # o `desisto` mostra o mesmo que o fim
+        with open(os.path.join(ctl, 'solucao.txt'), 'w') as f:
+            f.write(ref)
     rc = os.path.join(ctl, 'rc')
     with open(rc, 'w') as f:
         f.write(RC)
@@ -687,7 +727,7 @@ def jogar(it: dict, modo: str, fichas: list[dict] = (), path: dict | None = None
            # o tutor marca ctl/tutor quando ajuda no meio: conta como uma dica
            'tutor': os.path.exists(os.path.join(ctl, 'tutor')),
            'resposta': ler_ctl(ctl, 'resposta'),
-           'segundos': seg, 'cmds': cmds}
+           'segundos': seg, 'cmds': cmds, 'solucao': ref}
     out['dicas'] += out['tutor']
     guardar_shell_hist(ler_ctl(ctl, 'hist'), SHELL_HIST_NATIVO if path else SHELL_HIST)
     shutil.rmtree(raiz, ignore_errors=True)
@@ -865,7 +905,10 @@ def registrar(it: dict, modo: str, res: dict, cfg: dict) -> None:
         print(f"{C['d']}seus comandos:{C['0']}")
         for c in res['cmds'][-6:]:
             print(f"  {C['cy']}{c}{C['0']}")
-    if res['ok']:  # abandonou: não entrega a solução, dá pra voltar depois
+    if res['ok'] and res.get('solucao'):  # latex: o que muda no arquivo
+        print(f"{C['d']}solução de referência (o que muda):{C['0']}")
+        print(res['solucao'], end='')
+    elif res['ok']:  # abandonou: não entrega a solução, dá pra voltar depois
         print(f"{C['d']}solução de referência:{C['0']}")
         for c in it['solucao'].strip().splitlines():
             print(f"  {C['g']}{c}{C['0']}")

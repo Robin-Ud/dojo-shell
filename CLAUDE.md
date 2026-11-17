@@ -132,6 +132,9 @@ no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 
 - `env_arena(tex=True)` liga `$XEQUE_TEX` (o RC define `compilar`, `ver`, `code`) e `$XEQUE_CASA`
   (leitor de PDF e VS Code abrem com a home real; senão o code criaria `.vscode` na arena).
 - Setup: `alvo <<'EOF' … EOF` compila o objetivo **fora** da arena e deixa só `objetivo.pdf`.
+- Referência: quem joga não vê o script da solução (`cat > main.tex`, `sed -i`), e sim o que
+  muda no arquivo: `solucao_diff` roda a solução numa cópia do orig e mostra as linhas trocadas
+  (no fim e no `desisto`). A solução pode ser o jeito mais curto de chegar no arquivo final.
 - Check: `compila` primeiro (`latexmk -g`, falha com a linha `main.tex:N:` do log; define
   `$PDF $LOG $AUX $FLS`), aí `no_pdf`/`fora_do_pdf` (pdftotext numa linha, em NFC com o ı+acento virando í, sem
   ligadura, e hífen entre letras ignorado dos dois lados: "sexta-" na quebra pode ser hífen de verdade), `usou_tex`/`nao_usou_tex` (regex no .tex sem `%`), `secao section "T" [sem]`
