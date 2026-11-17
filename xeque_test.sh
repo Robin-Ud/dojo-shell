@@ -103,6 +103,33 @@ tail -1 pessoal/historico.csv | grep -q ',nativo,n1-p1,300,ajuda,2,0,' && ok "re
 printf 'reset\nls -R predio\nresponder sala_6\n' | python3 xeque.py trilha n1-p1 >/dev/null 2>&1
 tail -1 pessoal/historico.csv | grep -q ',nativo,n1-p1,300,ok,' && ok "reset funciona com o PATH restrito" || nok "reset na trilha"
 
+python3 -c '
+import json, xeque as x; from datetime import date
+c = json.load(open("configs.json")); nat = x.parse_itens("nativo.md"); ps = x.parse_itens("puzzles.md")
+lat = x.parse_itens("latex.md"); hoje = date(2026, 3, 10)
+ids = [p["id"] for p in x.puzzles_da_etapa(nat, 1)]
+h = lambda i, dia: {"modo": "nativo-dia", "id": i, "resultado": "ok", "rating_depois": "1", "data_hora": dia + "T09:00:00"}
+pool = x.pool_do_dia(ps, {"nativo": nat, "latex": lat}, [], c, hoje)
+assert all(t == "livre" for p, t, n in pool[:len(ps)]) and len([1 for p, t, n in pool if t == "livre"]) == len(ps)
+assert {(t, p["etapa"]) for p, t, n in pool if t != "livre"} == {("nativo", 1), ("latex", 1)}
+assert all(p["rating"] for p, t, n in pool)                                  # lição não cai
+ontem = x.pool_do_dia(ps, {"nativo": nat}, [h(i, "2026-03-09") for i in ids[:5]], c, hoje)
+assert any(p["etapa"] == 2 for p, t, n in ontem if t == "nativo")            # o do dia conta pro desbloqueio
+mesmo_dia = x.pool_do_dia(ps, {"nativo": nat}, [h(i, "2026-03-10") for i in ids[:5]], c, hoje)
+assert not any(p["etapa"] == 2 for p, t, n in mesmo_dia if t == "nativo")   # desbloquear hoje não troca o de hoje
+assert x.puzzle_do_dia(pool, hoje) == x.puzzle_do_dia(pool, hoje)
+assert x.categoria("latex-dia") == "latex" and x.categoria("dia") == "livre"
+assert x.comando_de("nativo-dia", "n1-p1") == "xeque trilha n1-p1" and x.comando_de("dia", "p-du") == "xeque puzzle p-du"
+assert x.e_dia("sistema-dia") and x.e_dia("dia") and not x.e_dia("nativo")
+' && ok "do dia: livres + etapas abertas de cada trilha, etapa de ontem" || nok "pool_do_dia"
+rn=$(python3 -c 'import json, xeque as x; print(x.rating_atual(x.read_hist(), json.load(open("configs.json")), "nativo"))')
+printf '%s\n' "type -P grep >/dev/null || echo sem > $TEST_DIR/semgrep_dia" 'ls -R predio' 'responder sala_6' | python3 -c '
+import json, xeque as x; c = json.load(open("configs.json")); nat = x.parse_itens("nativo.md")
+it = next(i for i in nat if i["id"] == "n1-p1")
+x.rodar_dia(it, "nativo", 1, c, {"nativo": x.parse_fichas("fichas.md")})' >/dev/null 2>&1
+tail -1 pessoal/historico.csv | grep -q ",nativo-dia,n1-p1,300,ok,1,0,.*,$rn," && [ -e semgrep_dia ] \
+  && ok "do dia de trilha: PATH da etapa e Elo nativo ($rn)" || nok "rodar_dia nativo"
+
 echo; echo "--- 4. arena: HOME presa, sem vazar pra home real"
 printf 'echo "$HOME" > /tmp/xeque_test_home\nexit\n' | python3 xeque.py puzzle p-part >/dev/null 2>&1
 case "$(cat /tmp/xeque_test_home)" in /tmp/xeque.*/arena) ok "HOME = arena";; *) nok "HOME vazou: $(cat /tmp/xeque_test_home)";; esac

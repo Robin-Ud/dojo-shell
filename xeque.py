@@ -743,7 +743,8 @@ def categoria(modo: str) -> str:
 
 def comando_de(modo: str, iid: str) -> str:
     """O comando que reabre o item — pra voltar depois."""
-    sub = {'tutor': 'tutor', 'nativo': 'trilha', 'sistema': 'sistema', 'latex': 'latex'}.get(modo.removesuffix('-licao'), 'puzzle')
+    sub = {'tutor': 'tutor', 'nativo': 'trilha', 'sistema': 'sistema',
+           'latex': 'latex'}.get(modo.removesuffix('-licao').removesuffix('-dia'), 'puzzle')
     return f'xeque {sub} {iid}'
 
 def rating_atual(hist: list[dict], cfg: dict, cat: str = 'livre') -> int:
@@ -795,9 +796,25 @@ def escolher_puzzle(puzzles: list[dict], hist: list[dict], r: int, cfg: dict) ->
     pool.sort(key=lambda p: abs(p['rating'] - r))
     return random.choice(pool[:cfg['janela_escolha']])
 
-def puzzle_do_dia(puzzles: list[dict], dia: date) -> dict:
+def e_dia(modo: str) -> bool:
+    """`dia` (livre) ou `nativo-dia`, `sistema-dia`, `latex-dia` (o do dia que caiu de trilha)."""
+    return modo == 'dia' or modo.endswith('-dia')
+
+def pool_do_dia(puzzles: list[dict], trilhas: dict[str, list[dict]], hist: list[dict],
+                cfg: dict, dia: date) -> list[tuple[dict, str, int]]:
+    """O que pode cair no do dia: (item, trilha, etapa) dos livres e dos puzzles das etapas
+    já abertas de cada trilha — senão a trilha que você não está jogando nunca é revista.
+    A etapa é a de ontem: desbloquear hoje não troca o puzzle de hoje."""
+    ate_ontem = [h for h in hist if h['data_hora'][:10] < dia.isoformat()]
+    pool = [(p, 'livre', 0) for p in puzzles]
+    for t, itens in trilhas.items():
+        n = etapa_atual(ate_ontem, itens, cfg, t)
+        pool += [(p, t, n) for p in itens if p['rating'] and p['etapa'] <= n]
+    return pool
+
+def puzzle_do_dia(pool: list, dia: date):
     h = int(hashlib.sha1(dia.isoformat().encode()).hexdigest(), 16)
-    return puzzles[h % len(puzzles)]
+    return pool[h % len(pool)]
 
 def ofensiva(hist: list[dict]) -> int:
     dias = {h['data_hora'][:10] for h in hist}
@@ -837,9 +854,10 @@ def licoes_da_etapa(itens: list[dict], n: int) -> list[dict]:
     return [l for l in itens if l['etapa'] == n and not l['rating']]
 
 def limpos_recentes(hist: list[dict], itens: list[dict], cfg: dict, n: int, t: str = 'nativo') -> int:
-    """Puzzles DIFERENTES da etapa resolvidos limpos entre os últimos `janela` jogos dela."""
+    """Puzzles DIFERENTES da etapa resolvidos limpos entre os últimos `janela` jogos dela
+    (o do dia que caiu da trilha conta: mesmo PATH, mesmo Elo)."""
     ids = {p['id'] for p in puzzles_da_etapa(itens, n)}
-    jogos = [h for h in hist if h['modo'] == t and h['id'] in ids][-trilha_cfg(cfg, t)[1]['janela']:]
+    jogos = [h for h in hist if h['modo'] in (t, f'{t}-dia') and h['id'] in ids][-trilha_cfg(cfg, t)[1]['janela']:]
     return len({h['id'] for h in jogos if h['resultado'] == 'ok'})
 
 def etapa_atual(hist: list[dict], itens: list[dict], cfg: dict, t: str = 'nativo') -> int:
@@ -1195,6 +1213,21 @@ SEM_TEX = (f"{C['y']}a trilha latex precisa do TeX Live (latexmk) e do poppler (
            f"  Fedora:       {C['cy']}sudo dnf install latexmk texlive-scheme-medium poppler-utils{C['0']}\n"
            f"  Mint/Ubuntu:  {C['cy']}sudo apt install latexmk texlive-latex-extra texlive-lang-portuguese poppler-utils{C['0']}")
 
+def trilhas_do_dia(nativo: list[dict], sistema: list[dict], latex: list[dict]) -> dict[str, list[dict]]:
+    """As trilhas que entram no sorteio do dia nesta máquina (sistema só com a trava)."""
+    return {'nativo': nativo, 'sistema': sistema if landlock_abi() or SEM_TRAVA else [], 'latex': latex}
+
+def rodar_dia(it: dict, t: str, n: int, cfg: dict, fichas_de: dict[str, list[dict]]) -> None:
+    """O do dia com o ambiente da trilha de onde ele veio: PATH da etapa no nativo,
+    trava no sistema, TeX no latex. O rating vai pro Elo dela (`categoria`)."""
+    if t == 'livre':
+        rodar(it, 'dia', cfg, fichas_de['livre'])
+    elif t == 'nativo':
+        path = path_da_etapa(cfg, fichas_de['nativo'], n)
+        rodar(it, 'nativo-dia', cfg, path['fichas'], path)
+    else:
+        rodar(it, f'{t}-dia', cfg, fichas_ate(fichas_de[t], n))
+
 def continuar(prompt: str = 'próximo? [Enter / q] ') -> bool:
     try:
         return input(f"\n{C['d']}{prompt}{C['0']}").strip().lower() not in ('q', 'n', '0')
@@ -1233,8 +1266,9 @@ def menu(licoes: list[dict], puzzles: list[dict], nativo: list[dict], fichas: li
         r, rn, rs = rating_atual(hist, cfg), rating_atual(hist, cfg, 'nativo'), rating_atual(hist, cfg, 'sistema')
         rl = rating_atual(hist, cfg, 'latex')
         prox = proxima_licao(licoes, hist)
-        dia = puzzle_do_dia(puzzles, date.today())
-        feito = any(h['modo'] == 'dia' and h['data_hora'][:10] == date.today().isoformat()
+        dia, dia_t, dia_n = puzzle_do_dia(pool_do_dia(puzzles, trilhas_do_dia(nativo, sistema, latex),
+                                                      hist, cfg, date.today()), date.today())
+        feito = any(e_dia(h['modo']) and h['data_hora'][:10] == date.today().isoformat()
                     for h in hist)
         feitas = len({h['id'] for h in hist if h['modo'] == 'tutor' and h['resultado'] in ('ok', 'ajuda')})
         pra_ler = len(pendentes(abertas(fichas, hist, nativo, cfg)))
@@ -1251,7 +1285,7 @@ def menu(licoes: list[dict], puzzles: list[dict], nativo: list[dict], fichas: li
         print(f"  1  trilhas {C['d']}{sobre_t}{C['0']}")
         print(f"  2  tutor   {C['d']}livre · {prox['id'] + ' · ' + prox['titulo'] if prox else 'concluído ✓'}{C['0']}")
         print(f"  3  puzzle  {C['d']}livre · perto de {r}{C['0']}")
-        print(f"  4  do dia  {C['d']}{'feito ✓' if feito else dia['titulo'] + ' · ' + str(dia['rating'])}{C['0']}")
+        print(f"  4  do dia  {C['d']}{'feito ✓' if feito else dia['titulo'] + ' · ' + dia_t + ' ' + str(dia['rating'])}{C['0']}")
         print(f"  5  stats")
         print(f"  6  fichas  {C['d']}{f'{pra_ler} pra ler' if pra_ler else 'todas lidas ✓ · relê do começo'}{C['0']}")
         print(f"  7  rever   {C['d']}últimos jogados: reabre lição ou puzzle{C['0']}")
@@ -1269,7 +1303,8 @@ def menu(licoes: list[dict], puzzles: list[dict], nativo: list[dict], fichas: li
         elif op == '3':
             loop_puzzle(puzzles, fichas, cfg)
         elif op == '4':
-            rodar(dia, 'dia', cfg, fichas)
+            rodar_dia(dia, dia_t, dia_n, cfg, {'livre': fichas, 'nativo': fichas,
+                                               'sistema': fichas_s, 'latex': fichas_l})
         elif op == '5':
             tela_stats(puzzles, licoes, nativo, cfg, sistema, latex)
         elif op == '6':
@@ -1503,7 +1538,9 @@ def main() -> None:
     elif cmd == 'puzzle':
         loop_puzzle(puzzles, fichas, cfg, arg)
     elif cmd == 'dia':
-        rodar(puzzle_do_dia(puzzles, date.today()), 'dia', cfg, fichas)
+        it, t, n = puzzle_do_dia(pool_do_dia(puzzles, trilhas_do_dia(nativo, sistema, latex),
+                                             read_hist(), cfg, date.today()), date.today())
+        rodar_dia(it, t, n, cfg, {'livre': fichas, 'nativo': fichas, 'sistema': fichas_s, 'latex': fichas_l})
     elif cmd == 'stats':
         tela_stats(puzzles, licoes, nativo, cfg, sistema, latex)
     elif cmd == 'ficha':  # o leitor e a lista são da trilha nativa; pelo nome, vale ficha de pasta também

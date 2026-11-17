@@ -89,6 +89,10 @@ no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 
 - Não ensinar alias que substitui comando clássico (rg≠grep, fd≠find).
 - Duas categorias, Elo separado: `categoria(modo)` → `nativo` (modos `nativo`,
   `nativo-licao`) ou `livre` (`puzzle`, `dia`). Lição (`tutor`, `nativo-licao`) não tem rating.
+- Do dia: `pool_do_dia` = livres + puzzles das etapas abertas de cada trilha (etapa de
+  **ontem**, pra o de hoje não trocar ao desbloquear); sha1 da data escolhe. Caiu de
+  trilha → modo `{t}-dia`: roda com o ambiente dela (`rodar_dia`), Elo dela, e conta
+  pro desbloqueio (`limpos_recentes`). `e_dia(modo)` reconhece os dois.
 - Trilha: arena ganha `raiz/bin` com symlinks pro busybox (ou pro /usr/bin na camada
   gnu) só dos `cmds` das etapas 1..N (configs.json → `trilha`). RC e check rodam com
   `$XEQUE_PATH_REAL`. Desbloqueio = `desbloqueio.limpos` ids diferentes ok entre os

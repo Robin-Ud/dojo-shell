@@ -50,7 +50,7 @@ xeque curiosidade lista  # todas, • nas não vistas
 xeque tutor        # continua de onde parou (xeque tutor 7 → lição 07)
 xeque puzzle       # puzzle perto do seu rating; Enter pro próximo
 xeque puzzle p-du  # um puzzle específico
-xeque dia          # puzzle do dia (o mesmo o dia inteiro)
+xeque dia          # puzzle do dia (o mesmo o dia inteiro): livre ou de etapa aberta de qualquer trilha
 xeque stats        # rating, ofensiva, acerto por tema (pior primeiro)
 xeque lista        # tudo que existe, por dificuldade
 xeque rever        # últimos jogados; o número reabre a lição ou o puzzle
@@ -87,7 +87,7 @@ do que está instalado no seu note. Duas categorias, cada uma com seu Elo:
 | categoria | PATH | começa em |
 |---|---|---|
 | **nativo** (`xeque trilha`) | só o que você desbloqueou, via busybox | 400 |
-| **livre** (`tutor`, `puzzle`, `dia`) | a máquina inteira: tree, bat, nvim... | 800 |
+| **livre** (`tutor`, `puzzle`, `dia` livre) | a máquina inteira: tree, bat, nvim... | 800 |
 
 A trilha começa com `ls mkdir touch cat` (mais os embutidos do shell: cd, pwd,
 echo...). Cada etapa abre com as lições, e cada lição começa com uma linha por
