@@ -1272,3 +1272,348 @@ existe top3.txt
 tail -n +2 "$ORIG/gastos.csv" | awk -F, '$3=="mercado"{print $4}' | sort -rn | head -n 3 | cmp -s - top3.txt \
   || falha "top3.txt devia ter só os 3 maiores valores de mercado, um por linha, do maior pro menor"
 ```
+
+## n5-a · Achar pelo nome
+> etapa: 5
+> fichas: find
+
+O `ls -R` mostra tudo; o `find` mostra só o que você pedir, em qualquer profundidade:
+
+  $ find docs                         tudo dentro de docs, um caminho por linha
+  $ find docs -name '*.pdf'           só os que terminam em .pdf
+  $ find docs -type d                 só as pastas (f = arquivos)
+  $ find . -name 'relat*' -type f     arquivo E com nome começando em relat
+
+O padrão vai **entre aspas**: sem elas, o shell troca o `*` antes do find ver.
+E não são flags soltas: é uma expressão, testada da esquerda pra direita.
+
+MISSÃO: quantos arquivos `.pdf` existem dentro de `faculdade/`, em qualquer subpasta?
+
+> dica: o find desce sozinho por todas as subpastas; filtre pelo final do nome
+> dica: um caminho por linha: dá pra contar com o que você já conhece
+> solucao: find faculdade -name '*.pdf' | head
+> solucao: responder "$(find faculdade -name '*.pdf' | wc -l)"
+
+```setup
+for s in 2024-1 2024-2 2025-1; do
+  for m in calculo fisica quimica; do
+    mkdir -p "faculdade/$s/$m/listas"
+    echo x > "faculdade/$s/$m/ementa.pdf"
+    echo x > "faculdade/$s/$m/anotacoes.txt"
+  done
+done
+for n in 1 2 3; do echo x > "faculdade/2024-2/fisica/listas/lista$n.pdf"; done
+echo x > faculdade/2025-1/calculo/listas/lista1.pdf
+echo x > faculdade/2025-1/calculo/listas/lista1.pdf.txt
+echo x > faculdade/leia-me.txt
+```
+
+```check
+resp "$(find "$ORIG/faculdade" -type f -name '*.pdf' | wc -l)"
+```
+
+## n5-b · Pelo tamanho e pela data
+> etapa: 5
+> fichas: find
+
+O find também filtra pelo que o arquivo **é**, não só pelo nome:
+
+  $ find . -size +5000k          maior que 5000 KB (-5000k: menor; c = bytes)
+  $ find . -mtime -7             mexido nos últimos 7 dias (+30: há mais de 30)
+  $ find . -newer prova.txt      mais novo que o prova.txt
+  $ find . -type d -empty        pastas vazias
+  $ find . -maxdepth 1           sem descer nas subpastas
+
+O GNU entende `-size +5M`; o busybox não (só `k` e `c`). Em mega: multiplique por 1000.
+
+MISSÃO: em `downloads/` tem só **um** arquivo com mais de 5 MB. Qual?
+(responda o nome do arquivo)
+
+> dica: o tamanho é um teste do find, com + pra "maior que"
+> dica: a unidade vem colada no número; aqui a que existe é k (5 MB são 5000 dela)
+> solucao: find downloads -size +5000k
+> solucao: responder "$(find downloads -type f -size +5000k)"
+
+```setup
+bytes downloads/foto1.jpg 900000
+bytes downloads/foto2.jpg 1200000
+bytes downloads/apostila.pdf 3000000
+bytes downloads/curso/aula3.mp4 7340032
+bytes downloads/curso/aula3.srt 40000
+bytes downloads/instalador.zip 4800000
+```
+
+```check
+resp_arquivo aula3.mp4
+```
+
+## n5-c · Da lista pro comando
+> etapa: 5
+> fichas: xargs
+
+O cano entrega **texto**, mas o `rm`, o `cp` e o `wc` querem **argumentos**. O
+`xargs` lê a entrada e monta o comando com ela:
+
+  $ find . -name '*.tmp' | xargs rm          apaga cada um que o find achou
+  $ find . -name '*.csv' | xargs wc -l       linhas de cada um, e o total
+  $ find . -name '*.jpg' | xargs -I{} cp {} fotos/    {} = cada item
+
+Nome com espaço quebra o xargs comum (vira dois argumentos). Pra esses:
+`find ... -print0 | xargs -0 ...` — cada nome termina num caractere nulo.
+
+MISSÃO: apague **usando o xargs** todos os arquivos `.tmp` dentro de `projeto/`,
+em qualquer subpasta. O resto fica como está.
+
+> dica: primeiro só liste com o find e confira; depois mande a lista pro xargs
+> dica: o comando que o xargs vai montar é o de apagar
+> solucao: find projeto -name '*.tmp'
+> solucao: find projeto -name '*.tmp' | xargs rm
+
+```setup
+mkdir -p projeto/src/util projeto/docs projeto/build
+for f in projeto/src/main.c projeto/src/util/str.c projeto/docs/manual.md projeto/README; do echo x > "$f"; done
+for f in projeto/src/main.tmp projeto/src/util/a.tmp projeto/build/b.tmp projeto/c.tmp; do echo x > "$f"; done
+echo x > projeto/docs/tmp.md
+```
+
+```check
+[ -z "$(find projeto -name '*.tmp')" ] || falha "ainda tem .tmp: $(find projeto -name '*.tmp' | head -n 3 | tr '\n' ' ')"
+intacto_exceto '\.tmp$'
+usou xargs
+```
+
+## n5-p1 · 750 · Perdido no fundo
+> etapa: 5
+
+Em algum lugar dentro de `arquivo/` tem um `contrato.pdf`. Responda o caminho
+dele a partir da arena (no formato `arquivo/a/b/contrato.pdf`).
+
+> tags: find
+> dica: o find procura pelo nome exato também, sem asterisco
+> solucao: find arquivo -name contrato.pdf
+> solucao: responder "$(find arquivo -name contrato.pdf)"
+
+```setup
+for a in 2021 2022 2023 2024; do for m in jan abr jul out; do
+  mkdir -p "arquivo/$a/$m"; echo x > "arquivo/$a/$m/recibo.pdf"; done; done
+echo x > arquivo/2023/jul/contrato.pdf
+echo x > arquivo/2022/contrato.pdf.bak
+```
+
+```check
+resp_um_de arquivo/2023/jul/contrato.pdf ./arquivo/2023/jul/contrato.pdf
+```
+
+## n5-p2 · 800 · Pastas vazias
+> etapa: 5
+
+Quantas **pastas vazias** existem dentro de `projeto/` (em qualquer nível)?
+
+> tags: find
+> dica: o find tem um teste pra vazio; e você quer só pastas
+> dica: junte os dois testes e conte as linhas
+> solucao: find projeto -type d -empty
+> solucao: responder "$(find projeto -type d -empty | wc -l)"
+
+```setup
+mkdir -p projeto/src/velho projeto/src/novo projeto/docs/img projeto/docs/rascunho \
+  projeto/build/x86 projeto/build/arm projeto/testes
+echo x > projeto/src/novo/main.c
+echo x > projeto/docs/img/logo.png
+echo x > projeto/build/x86/app
+```
+
+```check
+resp "$(find "$ORIG/projeto" -type d -empty | wc -l)"
+```
+
+## n5-p3 · 850 · O que mexeu esta semana
+> etapa: 5
+
+Quantos arquivos dentro de `notas/` foram modificados **nos últimos 7 dias**?
+
+> tags: find, data
+> dica: a data de modificação é um teste do find; o número conta em dias
+> dica: - na frente do número quer dizer "menos que"; filtre só arquivos e conte
+> solucao: find notas -type f -mtime -7
+> solucao: responder "$(find notas -type f -mtime -7 | wc -l)"
+
+```setup
+mkdir -p notas/calculo notas/fisica notas/quimica
+i=0
+for f in notas/calculo/aula1 notas/calculo/aula2 notas/calculo/aula3 notas/fisica/aula1 \
+         notas/fisica/aula2 notas/quimica/aula1 notas/quimica/aula2 notas/leia-me; do
+  i=$((i + 1)); echo x > "$f.txt"
+done
+quando '2 days ago' notas/calculo/aula3.txt
+quando '5 days ago' notas/fisica/aula2.txt
+quando '1 day ago' notas/quimica/aula2.txt
+quando '20 days ago' notas/calculo/aula1.txt
+quando '40 days ago' notas/calculo/aula2.txt
+quando '12 days ago' notas/fisica/aula1.txt
+quando '9 days ago' notas/quimica/aula1.txt
+quando '60 days ago' notas/leia-me.txt
+```
+
+```check
+resp 3
+```
+
+## n5-p4 · 900 · O mais pesado das fotos
+> etapa: 5
+
+Dentro de `fotos/` (com subpastas) só um arquivo passa de **2 MB**. Qual? Responda o nome.
+
+> tags: find
+> dica: o tamanho é um teste do find, com + pra "maior que"; o busybox conta em k
+> solucao: find fotos -type f -size +2000k
+> solucao: responder "$(find fotos -type f -size +2000k)"
+
+```setup
+bytes fotos/praia/p1.jpg 800000
+bytes fotos/praia/p2.jpg 1900000
+bytes fotos/serra/s1.jpg 1500000
+bytes fotos/serra/panorama.jpg 2600000
+bytes fotos/sitio/v1.jpg 2000000
+bytes fotos/sitio/v2.jpg 600000
+```
+
+```check
+resp_arquivo panorama.jpg
+```
+
+## n5-p5 · 950 · Linhas de todos os CSV
+> etapa: 5
+
+Quantas linhas os arquivos `.csv` dentro de `dados/` têm **somadas**? (todas as
+linhas, cabeçalho incluído; só os .csv)
+
+> tags: find, xargs, wc
+> dica: ache os arquivos com o find e entregue a lista como argumentos pra quem conta
+> dica: com vários arquivos, o wc -l mostra uma linha de total no fim
+> solucao: find dados -name '*.csv' | xargs wc -l
+> solucao: responder "$(find dados -name '*.csv' | xargs cat | wc -l)"
+
+```setup
+mkdir -p dados/2023 dados/2024 dados/republica/antigos
+gera_estacao dados/2023/estacao.csv 2023 45 1
+gera_estacao dados/2024/estacao.csv 2024 60 2
+gera_gastos dados/republica/gastos.csv 33 4
+gera_gastos dados/republica/antigos/gastos.csv 18 5
+echo "isso não é csv" > dados/leia-me.txt
+gera_estacao dados/2024/estacao.csv.bak 2024 10 3
+```
+
+```check
+resp "$(find "$ORIG/dados" -name '*.csv' -exec cat {} + | wc -l)"
+```
+
+## n5-p6 · 1000 · Juntar os PDF
+> etapa: 5
+
+Copie todos os `.pdf` espalhados dentro de `material/` pra pasta `entrega/`
+(todos juntos, sem subpasta). Os originais ficam onde estão.
+
+> tags: find, xargs, cp
+> dica: o find acha; falta um jeito de rodar o cp pra cada um, com a pasta de destino no fim
+> dica: o xargs põe cada item onde você marcar com -I
+> solucao: find material -name '*.pdf'
+> solucao: find material -name '*.pdf' | xargs -I{} cp {} entrega/
+
+```setup
+mkdir -p entrega material/calculo/listas material/fisica material/quimica/provas
+for f in calculo/listas/lista1 calculo/listas/lista2 fisica/apostila quimica/provas/p1 quimica/tabela; do
+  echo "$f" > "material/$f.pdf"; done
+echo x > material/fisica/rascunho.txt
+```
+
+```check
+[ "$(ls entrega | sort | tr '\n' ' ')" = "apostila.pdf lista1.pdf lista2.pdf p1.pdf tabela.pdf " ] \
+  || falha "entrega/ devia ter os 5 pdf, e mais nada: $(ls entrega | tr '\n' ' ')"
+intacto material
+```
+
+## n5-p7 · 1050 · Velhos de verdade
+> etapa: 5
+
+Apague os arquivos de `backups/` (em qualquer subpasta) modificados **há mais de
+30 dias**. Os recentes ficam.
+
+> tags: find
+> dica: confira a lista antes de apagar: o mesmo teste de data, com + agora
+> dica: o find sabe apagar o que achou (vai no fim da expressão); ou mande a lista pro xargs
+> solucao: find backups -type f -mtime +30
+> solucao: find backups -type f -mtime +30 | xargs rm
+
+```setup
+mkdir -p backups/fotos backups/docs
+for f in fotos/jan fotos/fev fotos/out docs/a docs/b docs/c leia-me; do echo x > "backups/$f.bak"; done
+quando '90 days ago' backups/fotos/jan.bak
+quando '60 days ago' backups/fotos/fev.bak
+quando '45 days ago' backups/docs/a.bak
+quando '3 days ago' backups/fotos/out.bak
+quando '10 days ago' backups/docs/b.bak
+quando '29 days ago' backups/docs/c.bak
+```
+
+```check
+[ "$(cd backups && find . -type f | sort | tr '\n' ' ')" = "./docs/b.bak ./docs/c.bak ./fotos/out.bak ./leia-me.bak " ] \
+  || falha "sobrou: $(cd backups && find . -type f | sort | tr '\n' ' ')— devia sobrar só o que tem menos de 30 dias"
+```
+
+## n5-p8 · 1100 · Nomes com espaço
+> etapa: 5
+
+Apague **usando o xargs** todos os `.log` dentro de `servidor/`. Cuidado: alguns
+nomes têm espaço. O resto fica como está.
+
+> tags: find, xargs, espaço
+> dica: o xargs comum separa por espaço: "log antigo.log" vira dois arquivos que não existem
+> dica: o find e o xargs combinam um separador que nenhum nome tem (o caractere nulo)
+> solucao: find servidor -name '*.log'
+> solucao: find servidor -name '*.log' -print0 | xargs -0 rm
+
+```setup
+mkdir -p "servidor/web" "servidor/banco de dados"
+for f in "servidor/web/acesso.log" "servidor/web/erro antigo.log" "servidor/banco de dados/lento.log" \
+         "servidor/sistema.log"; do echo x > "$f"; done
+echo x > "servidor/web/acesso"
+echo x > "servidor/web/erro"
+echo x > "servidor/banco de dados/config.ini"
+```
+
+```check
+[ -z "$(find servidor -name '*.log')" ] || falha "ainda tem .log: $(find servidor -name '*.log' | tr '\n' ' ')"
+intacto_exceto '\.log$'
+usou xargs
+```
+
+## n5-p9 · 1150 · O mais novo que a prova
+> etapa: 5
+
+Quais arquivos de `trabalho/` foram mexidos **depois** do `trabalho/prova.txt`?
+Crie `depois.txt` com o caminho de cada um (como o find mostra, começando em
+`trabalho/`), um por linha, em ordem alfabética. Sem o próprio prova.txt.
+
+> tags: find, sort
+> dica: o find compara a data com a de outro arquivo
+> dica: só arquivos; ordene antes de salvar
+> solucao: find trabalho -type f -newer trabalho/prova.txt
+> solucao: find trabalho -type f -newer trabalho/prova.txt | sort > depois.txt
+
+```setup
+mkdir -p trabalho/cap1 trabalho/cap2
+for f in prova cap1/intro cap1/metodo cap2/resultado cap2/discussao conclusao; do echo x > "trabalho/$f.txt"; done
+quando '10 days ago' trabalho/prova.txt
+quando '20 days ago' trabalho/cap1/intro.txt
+quando '15 days ago' trabalho/cap1/metodo.txt
+quando '5 days ago' trabalho/cap2/resultado.txt
+quando '2 days ago' trabalho/cap2/discussao.txt
+quando '11 days ago' trabalho/conclusao.txt
+```
+
+```check
+existe depois.txt
+printf 'trabalho/cap2/discussao.txt\ntrabalho/cap2/resultado.txt\n' | cmp -s - depois.txt \
+  || falha "depois.txt devia ter os 2 arquivos mais novos que a prova, em ordem"
+```
