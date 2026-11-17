@@ -1042,7 +1042,7 @@ def rodar(it: dict, modo: str, cfg: dict, fichas: list[dict] = (), path: dict | 
     registrar(it, modo, res, cfg)
 
 def anunciar(n: int, cfg: dict, fichas: list[dict], t: str = 'nativo') -> None:
-    """Abertura da etapa: o que entrou no PATH (nativo) ou do que ela trata (sistema) e as fichas novas."""
+    """Abertura da etapa: o que entrou no PATH (nativo) ou do que ela trata (sistema) e o nome das fichas novas."""
     e = trilha_cfg(cfg, t)[0][n - 1]
     if t == 'nativo':
         novos = e['cmds'] + (cfg['sempre'] if n == 1 else [])
@@ -1052,13 +1052,11 @@ def anunciar(n: int, cfg: dict, fichas: list[dict], t: str = 'nativo') -> None:
     else:
         topo = f"{C['b']}{C['y']}🔓 {t} · etapa {n} · {e['nome']}{C['0']}  {C['d']}{e['sobre']}{C['0']}\n"
     print('\n' + topo)
-    fs = [f for f in fichas if f['etapa'] == n]
-    # sem terminal (teste com stdin em pipe), o input() engoliria os comandos do bash
-    if not sys.stdin.isatty():
-        for fi in fs:
-            print(render_ficha(fi))
-    elif any(f['nome'] not in fichas_lidas() for f in fs):
-        ler_fichas(fs, topo)
+    # as fichas não travam a entrada: a lição já abre com o resumo de cada uma, e a
+    # inteira fica pra quando der vontade (`ficha NOME` na arena, `xeque ficha` em sequência)
+    if fs := [f['nome'] for f in fichas if f['etapa'] == n]:
+        print(f"{C['d']}fichas novas:{C['0']} {C['m']}{' · '.join(fs)}{C['0']}  "
+              f"{C['d']}(resumo no topo de cada lição · ficha NOME abre a inteira){C['0']}\n")
 
 def ler_fichas(fs: list[dict], topo: str = '') -> None:
     """Uma ficha por tela, a partir da primeira não lida: Enter passa (e marca lida),

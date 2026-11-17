@@ -71,9 +71,9 @@ Dentro da arena:
 
 ## Deixar pra depois
 
-Não dá pra ler agora? Nas fichas da etapa, `q` para e o leitor guarda onde você
-estava (`fichas_lidas.txt`): `xeque ficha` (ou o item 6 do menu) retoma da primeira
-não lida, e `v` volta uma. Lição ou puzzle: `exit` **antes de tentar** não conta e
+Quer ler as fichas em sequência? `xeque ficha` (ou o item 6 do menu) abre o leitor
+na primeira não lida: Enter passa, `v` volta uma, `q` para e ele guarda onde você
+estava (`fichas_lidas.txt`). Lição ou puzzle: `exit` **antes de tentar** não conta e
 o xeque mostra o comando pra voltar (`xeque trilha n1-a`); a lição volta sozinha
 na próxima `xeque trilha`/`xeque tutor`. Sair **depois** de tentar conta como
 `abandonou` — senão dava pra fugir de toda derrota. `xeque rever` (item 7) reabre
@@ -90,9 +90,10 @@ do que está instalado no seu note. Duas categorias, cada uma com seu Elo:
 | **livre** (`tutor`, `puzzle`, `dia`) | a máquina inteira: tree, bat, nvim... | 800 |
 
 A trilha começa com `ls mkdir touch cat` (mais os embutidos do shell: cd, pwd,
-echo...). Cada etapa abre com as **fichas** (a história de cada comando e o que é
-POSIX, GNU ou Mac, e quando NÃO usar) e as lições; cada lição começa com uma linha
-por ficha (ano + por quê) — no tutor livre também. Depois vêm os puzzles. **5 puzzles diferentes
+echo...). Cada etapa abre com as lições, e cada lição começa com uma linha por
+**ficha** (ano + por quê) — no tutor livre também. A ficha inteira (a história do
+comando, o que é POSIX, GNU ou Mac, e quando NÃO usar) não trava nada: `ficha NOME`
+abre quando der vontade. Depois vêm os puzzles. **5 puzzles diferentes
 limpos entre os últimos 7 da etapa** desbloqueiam a próxima, e o PATH cresce:
 
 andar → mexer → olhar → filtrar → achar → editar → processar → scripts → máquina → gnu
