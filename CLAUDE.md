@@ -151,6 +151,9 @@ no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 
 - `fonte "trecho" italico|negrito|reto`: a família de cada pedaço no `pdftohtml -xml` (CMTI = itálico,
   CMBX = negrito); junta os pedaços colados e recompõe o acento (o pdftohtml corta em "hortel˜" + "a").
   Item que usa leva `pdftohtml` no `> requer:`. Serve pra conferir ênfase pelo efeito.
+- Ficha latex: além de resumo e `cuidado`, `> papel: base | uso` (base = o mecanismo, pra entender;
+  uso = o que vai no arquivo de verdade) e uma linha `exemplo` de relatório, TCC ou artigo. O `validar`
+  cobra os dois. A etiqueta aparece no topo da lição e no cabeçalho da ficha.
 - O TeX Live do Fedora já sai em A4: puzzle de papel começa com `letterpaper` explícito.
 - Conferir pelo efeito (PDF, .aux) e pelo jeito (`usou_tex`) juntos: só o PDF deixa passar
   negrito fingindo de seção; só o .tex deixa passar o que não compila.

@@ -195,7 +195,7 @@ def falta_requer(it: dict) -> str:
 
 def parse_fichas(name: str) -> list[dict]:
     """fichas.md: '## nome · ano', '> etapa: N', '> resumo: ...' (uma linha, aparece
-    no topo da lição) e o texto (história + camadas + cuidado)."""
+    no topo da lição), '> papel: base|uso' (só latex) e o texto (história + camadas + cuidado)."""
     with open(os.path.join(DATA_DIR, name), encoding='utf-8') as f:
         texto = f.read()
     fichas = []
@@ -204,6 +204,7 @@ def parse_fichas(name: str) -> list[dict]:
         campos = dict(re.findall(r'^> (\w+): ?(.*)$', corpo, flags=re.M))
         fichas.append({'nome': cab.split('·')[0].strip(), 'cab': cab.strip(),
                        'etapa': int(campos.get('etapa', 1)), 'resumo': campos.get('resumo', ''),
+                       'papel': campos.get('papel', ''),
                        'texto': re.sub(r'^> \w+:.*\n?', '', corpo, flags=re.M).strip()})
     return fichas
 
@@ -501,10 +502,22 @@ def render(texto: str) -> str:
         out.append(ln)
     return '\n'.join(out)
 
+# base = o mecanismo, pra entender (no trabalho de verdade costuma vir por outro caminho);
+# uso = o que vai no seu arquivo. A linha `exemplo` mostra como aparece num relatório, TCC ou artigo.
+PAPEL = {'base': 'base: pra entender o que está por baixo', 'uso': 'uso: vai no seu arquivo'}
+
+def tag_papel(fi: dict, longa: bool = False) -> str:
+    if fi.get('papel') not in PAPEL:
+        return ''
+    cor = C['g'] if fi['papel'] == 'uso' else C['y']
+    return f"{cor}[{PAPEL[fi['papel']] if longa else fi['papel']}]{C['0']}"
+
 def render_ficha(fi: dict) -> str:
-    cor = lambda m: m.group(1) + (C['r'] if m.group(2) == 'cuidado' else C['m']) + m.group(2) + C['0']
-    corpo = re.sub(r'^(\s+)(POSIX|GNU|Mac/BSD|busybox|FHS|Fedora|Mint|olhe|núcleo|pacote|classe|cuidado)\b', cor, fi['texto'], flags=re.M)
-    return f"{C['b']}♞ ficha · {fi['cab']}{C['0']}\n\n{render(corpo)}\n"
+    cores = {'cuidado': C['r'], 'exemplo': C['g']}
+    cor = lambda m: m.group(1) + cores.get(m.group(2), C['m']) + m.group(2) + C['0']
+    corpo = re.sub(r'^(\s+)(POSIX|GNU|Mac/BSD|busybox|FHS|Fedora|Mint|olhe|núcleo|pacote|classe|exemplo|cuidado)\b', cor, fi['texto'], flags=re.M)
+    tag = tag_papel(fi, longa=True)
+    return f"{C['b']}♞ ficha · {fi['cab']}{C['0']}{'  ' + tag if tag else ''}\n\n{render(corpo)}\n"
 
 def resumo_fichas(it: dict, fichas: list[dict]) -> str:
     """O topo da lição: uma linha por ficha (ano + por quê). A inteira: `ficha NOME`."""
@@ -512,9 +525,9 @@ def resumo_fichas(it: dict, fichas: list[dict]) -> str:
     if not fs:
         return ''
     w = max(len(f['cab']) for f in fs)
-    linhas = [f"  {C['m']}{f['cab']:<{w}}{C['0']}  {C['d']}{f['resumo']}{C['0']}" for f in fs]
+    linhas = [f"  {C['m']}{f['cab']:<{w}}{C['0']}  {tag_papel(f) + ' ' if f.get('papel') else ''}{C['d']}{f['resumo']}{C['0']}" for f in fs]
     nomes = ' · '.join(f"ficha {f['nome']}" for f in fs)
-    return '\n'.join(linhas) + f"\n  {C['d']}{nomes}: história, camadas e quando não usar{C['0']}\n\n"
+    return '\n'.join(linhas) + f"\n  {C['d']}{nomes}: história, camadas, exemplo e quando não usar{C['0']}\n\n"
 
 def montar_bin(bindir: str, cmds: list[str], camada: str) -> None:
     """O PATH da trilha: um link por comando desbloqueado. Camada busybox → tudo
@@ -1589,6 +1602,10 @@ def main() -> None:
             if not fi['resumo'] or not re.search(r'^\s+cuidado\b', fi['texto'], flags=re.M):
                 e += 1
                 print(f"  {C['r']}FALHOU{C['0']}  ficha {fi['nome']} sem `> resumo:` ou sem linha `cuidado`")
+        for fi in fichas_l:
+            if fi['papel'] not in PAPEL or not re.search(r'^\s+exemplo\b', fi['texto'], flags=re.M):
+                e += 1
+                print(f"  {C['r']}FALHOU{C['0']}  ficha latex {fi['nome']} sem `> papel: base|uso` ou sem linha `exemplo`")
         ids = [c['id'] for c in curios_todas]
         for c in curios_todas:
             if not c['tente'] or not c['onde'] or ids.count(c['id']) > 1:
