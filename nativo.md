@@ -46,7 +46,7 @@ resp_arquivo busybox
 
 ## n1-b · Andar sem tree
 > etapa: 1
-> fichas: ls, cd
+> fichas: ls, cd, pwd
 
 O `tree` não existe aqui, nem na maioria das VMs. O substituto nativo é o `ls -R`:
 
@@ -56,6 +56,7 @@ O `tree` não existe aqui, nem na maioria das VMs. O substituto nativo é o `ls 
   $ ls -F          marca pasta com / (útil quando não tem cor)
   $ cd -           volta pra pasta anterior
   $ cd             volta pra casa (~)
+  $ pwd            diz onde você está agora (o caminho inteiro)
 
 Tab completa nomes, `..` sobe um nível, caminho que começa com `/` é absoluto.
 
@@ -80,7 +81,7 @@ em faculdade/2024/fisica/lista2
 
 ## n1-c · Criar coisas
 > etapa: 1
-> fichas: mkdir, touch, redir, echo
+> fichas: mkdir, touch, cat, redir, echo
 
   $ mkdir -p a/b/c          cria a pasta e as mães que faltarem
   $ touch nota.txt          cria arquivo vazio (se existe, só atualiza a data)

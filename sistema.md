@@ -19,7 +19,7 @@ diz qual família, `resp_um_de` aceita mais de uma resposta.
 ## s1-a · O que é Linux
 > etapa: 1
 > tipo: investigar
-> fichas: kernel, distro, systemd
+> fichas: kernel, distro, systemd, /etc/os-release
 
 Linux, a rigor, é **um programa só: o kernel**. Ele liga primeiro e fica no
 meio entre o hardware e todo o resto. Nenhum programa seu encosta no hardware:
@@ -492,6 +492,7 @@ resp "$(ps -o user= -p 1)"
 ## s2-p3 · 600 · O filho não muda o pai
 > etapa: 2
 > tipo: fazer
+> fichas: source
 
 O `entra.sh` tem um `cd` pra pasta das fotos. Rode ele e veja: você continua
 onde estava. Faça o **seu shell** terminar em `projeto/fotos` **usando o

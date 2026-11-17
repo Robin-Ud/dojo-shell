@@ -564,6 +564,7 @@ no_pdf "Uma escala fixa, colada na geladeira, que roda toda segunda-feira."
 > etapa: 1
 > tipo: arrumar
 > requer: latexmk, pdftotext
+> fichas: documentclass, geometry
 
 A coordenação pede **folha A4 e letra 12**, e o arquivo veio de um modelo
 americano. Tem que dar certo em qualquer computador: em alguns, a folha padrão da
