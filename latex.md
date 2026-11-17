@@ -804,11 +804,11 @@ no_pdf "1. Estender a lona" "a montagem tem que sair numerada: 1. Estender a lon
 no_pdf "3. Pendurar os cartazes"
 ```
 
-## x2-c · Aspas, traços e título
+## x2-c · Aspas e traços
 > etapa: 2
 > tipo: fazer
 > requer: latexmk, pdftotext
-> fichas: aspas, tracos, til, maketitle
+> fichas: aspas, tracos, til
 
 O teclado tem uma aspa só, reta. A tipografia tem duas, curvas: a que abre e a
 que fecha. No LaTeX:
@@ -822,10 +822,55 @@ Traço também são três, e o LaTeX monta juntando hífens:
   9--12h           --    meia-risca: intervalo (9–12h, p. 3–5)
   outono --- e     ---   travessão: aposto, diálogo (—)
 
-E o `~` é um espaço que **não quebra** a linha: `R\$~30`, `Fig.~2`.
+De brinde, sem missão aqui: o `~` é um espaço que **não quebra** a linha
+(`R\$~30`, `Fig.~2`). Ele volta num puzzle mais à frente.
+
+MISSÃO: o aviso da feira tem aspas retas e o mesmo hífen fazendo papel de
+travessão e de intervalo. Deixe como no `objetivo.pdf`.
+
+> dica: são três consertos: as aspas, o aposto (o trecho entre dois traços) e o intervalo de horas; o guarda-chuva fica como está
+> dica: a aspa que abre e a que fecha se digitam diferente, e o traço maior se monta juntando hífens; veja `ficha aspas` e `ficha tracos`
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \begin{document}
+> solucao: A feira de trocas --- a de outono --- funciona das 9--12h, no quintal. A regra é
+> solucao: simples: ``traga uma coisa, leve uma coisa''. Se chover, traga guarda-chuva.
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+A feira de trocas - a de outono - funciona das 9-12h, no quintal. A regra é
+simples: "traga uma coisa, leve uma coisa". Se chover, traga guarda-chuva.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+A feira de trocas --- a de outono --- funciona das 9--12h, no quintal. A regra é
+simples: ``traga uma coisa, leve uma coisa''. Se chover, traga guarda-chuva.
+\end{document}
+X
+```
+
+```check
+compila
+nao_usou_tex '"' "ainda tem aspa reta no .tex"
+no_pdf "“traga uma coisa, leve uma coisa”" "as aspas têm que abrir “ e fechar ”"
+_pdftxt | grep -qE 'trocas ?— ?a de outono ?— ?funciona' || falha "o aposto (a de outono) vai entre travessões (—)"
+no_pdf "das 9–12h" "intervalo é meia-risca (–), não hífen"
+```
+
+## x2-d · O bloco do título
+> etapa: 2
+> tipo: fazer
+> requer: latexmk, pdftotext
+> fichas: maketitle
 
 O título não se monta com negrito e `\\`. Você diz o que é cada coisa no
-preâmbulo e pede o bloco com `\maketitle`:
+preâmbulo (antes do `\begin{document}`) e pede o bloco com `\maketitle`:
 
   \title{Feira de trocas}
   \author{Comissão da república}
@@ -833,12 +878,14 @@ preâmbulo e pede o bloco com `\maketitle`:
   \begin{document}
   \maketitle
 
-MISSÃO: o convite da feira tem título, autor e data como linhas soltas, aspas
-retas e hífen fazendo papel de travessão e de intervalo. Deixe como no
-`objetivo.pdf`.
+`\title`, `\author` e `\date` só guardam a informação. Quem põe no PDF é o
+`\maketitle`, no lugar onde ele estiver.
 
-> dica: são três consertos: o bloco do título, as aspas e os dois traços (um separa o subtítulo, o outro é um intervalo de horas)
-> dica: título, autor e data vão no preâmbulo e um comando monta o bloco; veja `ficha maketitle`, `ficha aspas` e `ficha tracos`
+MISSÃO: no convite da feira, título, autor e data são linhas soltas no corpo.
+Faça um bloco de título de verdade, como no `objetivo.pdf`.
+
+> dica: título, autor e data são informações do documento, não texto do corpo: elas moram antes do começo do documento, e as linhas soltas saem
+> dica: veja `ficha maketitle`: três comandos guardam as informações e um quarto monta o bloco
 > solucao: cat > main.tex <<'EOF'
 > solucao: \documentclass{article}
 > solucao: \title{Feira de trocas --- edição de outono}
@@ -854,13 +901,13 @@ retas e hífen fazendo papel de travessão e de intervalo. Deixe como no
 arq main.tex <<'X'
 \documentclass{article}
 \begin{document}
-Feira de trocas - edição de outono
+Feira de trocas --- edição de outono
 
 Comissão da república
 
 10 de maio de 2026
 
-A regra é simples: "traga uma coisa, leve uma coisa". Funciona das 9-12h, no quintal.
+A regra é simples: ``traga uma coisa, leve uma coisa''. Funciona das 9--12h, no quintal.
 \end{document}
 X
 alvo <<'X'
@@ -877,15 +924,16 @@ X
 
 ```check
 compila
-usou_tex '\\maketitle' "o bloco do título é o \\maketitle"
-usou_tex '\\title\{' "falta dizer qual é o título (\\title)"
+usou_tex '\\title\{' "falta dizer qual é o título (\\title, antes do \\begin{document})"
 usou_tex '\\author\{' "falta dizer quem escreve (\\author)"
-no_pdf "Feira de trocas — edição de outono" "o título tem travessão (—), não hífen"
-no_pdf "Comissão da república"
-no_pdf "10 de maio de 2026"
-nao_usou_tex '"' "ainda tem aspa reta no .tex"
-no_pdf "“traga uma coisa, leve uma coisa”" "as aspas têm que abrir “ e fechar ”"
-no_pdf "das 9–12h" "intervalo é meia-risca (–), não hífen"
+usou_tex '\\date\{' "sem \\date, o bloco sai com a data de hoje"
+usou_tex '\\maketitle' "\\title, \\author e \\date só guardam: quem monta o bloco no PDF é o \\maketitle"
+[ "$(_pdftxt | grep -oE 'Feira de trocas ?— ?edição de outono' | wc -l)" = 1 ] \
+  || falha "o título (Feira de trocas — edição de outono) tem que sair uma vez, no bloco: as linhas soltas do corpo saem"
+for s in 'Comissão da república' '10 de maio de 2026'; do
+  [ "$(_pdftxt | grep -oF "$s" | wc -l)" = 1 ] || falha "\"$s\" tem que sair uma vez, no bloco do título: as linhas soltas do corpo saem"
+done
+no_pdf "A regra é simples: “traga uma coisa, leve uma coisa”. Funciona das 9–12h, no quintal."
 ```
 
 ## x2-erro · 400 · A lista que não compila
