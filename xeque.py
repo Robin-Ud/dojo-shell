@@ -1080,9 +1080,33 @@ def tela_stats(puzzles: list[dict], licoes: list[dict], nativo: list[dict], cfg:
             print(f"  {t:<12} {cor}{'█' * (pct // 10):<10}{C['0']} {pct:3d}%  ({len(v)})")
     print()
 
-def rodar(it: dict, modo: str, cfg: dict, fichas: list[dict] = (), path: dict | None = None) -> None:
+def rodar(it: dict, modo: str, cfg: dict, fichas: list[dict] = (), path: dict | None = None) -> bool:
+    """Joga o item. False = ficou nas fichas dele (q no leitor): nada abriu, nada registrado."""
+    if not ler_antes(it, modo, fichas):
+        return False
     res = jogar(it, modo, fichas, path)
     registrar(it, modo, res, cfg)
+    return True
+
+def ler_antes(it: dict, modo: str, fichas: list[dict]) -> bool:
+    """A ficha trava só o desafio que usa ela: as do `> fichas:` do item que ainda não
+    foram lidas abrem antes da arena. Ficha que nenhum item aponta nunca é cobrada."""
+    lidas = fichas_lidas()
+    fs = [f for n in it['fichas'] if n not in lidas for f in fichas if f['nome'] == n]
+    if not fs:
+        return True
+    # sem terminal (teste com stdin em pipe), o input() engoliria os comandos do bash
+    if not sys.stdin.isatty():
+        for fi in fs:
+            print(render_ficha(fi))
+        return True
+    topo = (f"{C['b']}{C['y']}🔒 {it['id']} · {it['titulo']}{C['0']}  "
+            f"{C['d']}abre depois dessas fichas{C['0']}\n")
+    if falta := ler_fichas(fs, topo):
+        print(f"\n{C['y']}faltam {falta} ficha(s) de {it['id']}{C['0']} {C['d']}— volte com{C['0']} "
+              f"{C['cy']}{comando_de(modo, it['id'])}{C['0']}")
+        return False
+    return True
 
 def anunciar(n: int, cfg: dict, fichas: list[dict], t: str = 'nativo') -> None:
     """Abertura da etapa: o que entrou no PATH (nativo) ou do que ela trata (sistema) e o nome das fichas novas."""
@@ -1095,15 +1119,14 @@ def anunciar(n: int, cfg: dict, fichas: list[dict], t: str = 'nativo') -> None:
     else:
         topo = f"{C['b']}{C['y']}🔓 {t} · etapa {n} · {e['nome']}{C['0']}  {C['d']}{e['sobre']}{C['0']}\n"
     print('\n' + topo)
-    # as fichas não travam a entrada: a lição já abre com o resumo de cada uma, e a
-    # inteira fica pra quando der vontade (`ficha NOME` na arena, `xeque ficha` em sequência)
+    # a abertura só dá os nomes: cada ficha trava a lição que usa ela (`ler_antes`), não a etapa
     if fs := [f['nome'] for f in fichas if f['etapa'] == n]:
         print(f"{C['d']}fichas novas:{C['0']} {C['m']}{' · '.join(fs)}{C['0']}  "
-              f"{C['d']}(resumo no topo de cada lição · ficha NOME abre a inteira){C['0']}\n")
+              f"{C['d']}(cada uma abre antes da lição que usa ela · ficha NOME a qualquer hora){C['0']}\n")
 
-def ler_fichas(fs: list[dict], topo: str = '') -> None:
+def ler_fichas(fs: list[dict], topo: str = '') -> int:
     """Uma ficha por tela, a partir da primeira não lida: Enter passa (e marca lida),
-    v volta uma, q deixa o resto pra depois (`xeque ficha` retoma)."""
+    v volta uma, q deixa o resto pra depois. Devolve quantas ficaram sem ler."""
     lidas = fichas_lidas()
     i = next((k for k, f in enumerate(fs) if f['nome'] not in lidas), 0)
     while i < len(fs):
@@ -1125,8 +1148,7 @@ def ler_fichas(fs: list[dict], topo: str = '') -> None:
         marcar_lida(fi['nome'])
         lidas.add(fi['nome'])
         i += 1
-    if falta := sum(f['nome'] not in lidas for f in fs):
-        print(f"\n{C['y']}faltam {falta} ficha(s){C['0']} {C['d']}— retome com{C['0']} {C['cy']}xeque ficha{C['0']}")
+    return sum(f['nome'] not in lidas for f in fs)
 
 def loop_trilha(itens: list[dict], fichas: list[dict], cfg: dict, pid: str | None = None, t: str = 'nativo') -> None:
     if t == 'sistema' and not landlock_abi() and not SEM_TRAVA:
@@ -1161,10 +1183,11 @@ def loop_trilha(itens: list[dict], fichas: list[dict], cfg: dict, pid: str | Non
             fs = path['fichas']
         else:
             path, fs = None, fichas_ate(fichas, max(n, it['etapa']))
-        rodar(it, f'{t}-licao' if licao else t, cfg, fs, path)
+        if not rodar(it, f'{t}-licao' if licao else t, cfg, fs, path):
+            return
         if (novo := etapa_atual(read_hist(), itens, cfg, t)) > n:
             print(f"\n{C['b']}{C['g']}🔓 desbloqueou a etapa {novo} · {etapas[novo - 1]['nome']}!{C['0']}"
-                  f"  {C['d']}as fichas aparecem na primeira lição dela{C['0']}")
+                  f"  {C['d']}cada lição abre com as fichas que usa{C['0']}")
         if pid or not continuar():
             return
 
@@ -1188,8 +1211,7 @@ def loop_tutor(licoes: list[dict], fichas: list[dict], cfg: dict, n: str | None 
         if not l:
             print(f"\n{C['g']}tutor concluído! agora é com os puzzles: xeque puzzle{C['0']}")
             return
-        rodar(l, 'tutor', cfg, fichas)
-        if not continuar('próxima lição? [Enter / q] '):
+        if not rodar(l, 'tutor', cfg, fichas) or not continuar('próxima lição? [Enter / q] '):
             return
 
 def loop_puzzle(puzzles: list[dict], fichas: list[dict], cfg: dict, pid: str | None = None) -> None:
@@ -1200,8 +1222,7 @@ def loop_puzzle(puzzles: list[dict], fichas: list[dict], cfg: dict, pid: str | N
         if not p:
             print(f'puzzle {pid} não existe — veja `xeque lista`')
             return
-        rodar(p, 'puzzle', cfg, fichas)
-        if pid or not continuar():
+        if not rodar(p, 'puzzle', cfg, fichas) or pid or not continuar():
             return
 
 def menu(licoes: list[dict], puzzles: list[dict], nativo: list[dict], fichas: list[dict], cfg: dict,
@@ -1324,8 +1345,8 @@ def tela_fichas(fichas: list[dict], nome: str | None, abertas: list[dict]) -> No
             return
         paginar(render_ficha(fi))
         marcar_lida(nome)
-    else:
-        ler_fichas(abertas)
+    elif falta := ler_fichas(abertas):
+        print(f"\n{C['y']}faltam {falta} ficha(s){C['0']} {C['d']}— retome com{C['0']} {C['cy']}xeque ficha{C['0']}")
 
 def curiosidade_do_dia(cs: list[dict], vistas: set[str], dia: date) -> dict | None:
     """Uma das que você ainda não viu, sorteada pelo dia: o menu e o `xeque

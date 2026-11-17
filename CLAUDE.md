@@ -42,7 +42,8 @@ chaves/matheus.pub ← a chave que o acesso remoto autoriza (~/.ssh/xeque_amigos
 ## Formato de item (licoes.md / puzzles.md)
 `> dica:` (várias, em ordem), `> solucao:` (várias linhas, viram um script),
 `> tags:`, `> inicio:` (pasta inicial relativa à arena), `> fichas: a, b` (lição:
-obrigatório; o resumo de cada ficha vai no topo da missão), blocos ```` ```setup ```` e
+obrigatório; o resumo de cada ficha vai no topo da missão, e as não lidas abrem
+inteiras antes da arena — a ficha trava só o item que aponta pra ela, `ler_antes`), blocos ```` ```setup ```` e
 ```` ```check ````. Setup roda com `set -e` e helpers `arq`, `bytes`, `quando`,
 `gera_estacao`, `gera_gastos` (base), `gera_amostras` (tema agro do Matheus) e `awkr`
 (SETUP_PRELUDE). Check tem `resp`, `resp_num`,

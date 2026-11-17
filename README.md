@@ -92,8 +92,10 @@ do que está instalado no seu note. Duas categorias, cada uma com seu Elo:
 A trilha começa com `ls mkdir touch cat` (mais os embutidos do shell: cd, pwd,
 echo...). Cada etapa abre com as lições, e cada lição começa com uma linha por
 **ficha** (ano + por quê) — no tutor livre também. A ficha inteira (a história do
-comando, o que é POSIX, GNU ou Mac, e quando NÃO usar) não trava nada: `ficha NOME`
-abre quando der vontade. Depois vêm os puzzles. **5 puzzles diferentes
+comando, o que é POSIX, GNU ou Mac, e quando NÃO usar) trava só o desafio que usa
+ela: as fichas da lição que você ainda não leu abrem antes da arena (Enter passa;
+`q` volta sem jogar e a lição espera). Ficha que nenhum desafio usa não é cobrada:
+`ficha NOME` abre quando der vontade. Depois vêm os puzzles. **5 puzzles diferentes
 limpos entre os últimos 7 da etapa** desbloqueiam a próxima, e o PATH cresce:
 
 andar → mexer → olhar → filtrar → achar → editar → processar → scripts → máquina → gnu
