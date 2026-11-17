@@ -287,6 +287,7 @@ pasta da camada certa, dentro de `camadas/`. No fim, `pecas/` fica vazia.
 > tags: camadas
 > dica: leia cada peça com cat antes; ela conta o que faz, e o que ela faz diz a camada
 > dica: dá pra mover várias de uma vez pra mesma pasta: mv a b c camadas/base/
+> solucao: ls pecas camadas
 > solucao: mv pecas/linux pecas/ext4 pecas/iwlwifi camadas/kernel/
 > solucao: mv pecas/glibc pecas/coreutils pecas/bash camadas/base/
 > solucao: mv pecas/systemd pecas/journald camadas/systemd/
@@ -499,6 +500,9 @@ entra.sh** (sem digitar o cd você mesmo).
 > tags: processo, source
 > dica: rodar ./entra.sh cria um filho; o cd acontece nele e morre com ele
 > dica: o shell tem um embutido que lê um arquivo e roda as linhas no próprio shell, sem filho
+> solucao: cat entra.sh
+> solucao: sh entra.sh
+> solucao: pwd
 > solucao: . ./entra.sh
 
 ```setup
@@ -523,6 +527,7 @@ ambiente do seu shell.
 > tags: ambiente
 > dica: dá pra dar uma variável só pra um comando, sem ela ficar no seu shell
 > dica: o formato é NOME=valor logo antes do comando, na mesma linha
+> solucao: cat mostra.sh
 > solucao: MODO=teste ./mostra.sh > saida.txt
 
 ```setup
@@ -592,6 +597,7 @@ acabe com ele. No fim, nenhum `teimoso.sh` seu pode estar rodando.
 > tags: sinal, kill
 > dica: o kill padrão manda um sinal que o programa pode ignorar — leia o teimoso.sh
 > dica: tem um sinal que nem chega no programa: o kernel encerra direto
+> solucao: cat teimoso.sh
 > solucao: ./teimoso.sh &
 > solucao: kill -9 $!
 
@@ -812,6 +818,8 @@ No fim, `chegou/` fica vazia.
 > tags: fhs
 > dica: a regra de bolso: veio no pacote → /usr; o admin muda → /etc; muda sozinho → /var
 > dica: o que some no desligar vai pro /run; o que é de alguém, pra casa dele; o que é do boot, pro /boot
+> solucao: grep -r . chegou
+> solucao: find raiz -type d
 > solucao: mv chegou/vmlinuz raiz/boot/
 > solucao: mv chegou/hostname chegou/fstab raiz/etc/
 > solucao: mv chegou/tcc.odt raiz/home/ana/

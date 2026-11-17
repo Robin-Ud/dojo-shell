@@ -123,7 +123,9 @@ ela os 3 PDFs. Depois renomeie `gastos viagem FINAL (2).xlsx` para `gastos_viage
 > dica: três passos: criar a pasta, mover os PDFs, renomear a planilha. Entre em `Downloads` primeiro
 > dica: o mv aceita vários arquivos de uma vez; o ÚLTIMO argumento é o destino
 > dica: o nome da planilha tem espaço e parênteses: aspas em volta dele inteiro, ou comece a digitar e aperte Tab
-> solucao: cd Downloads && mkdir papers
+> solucao: cd Downloads
+> solucao: ls
+> solucao: mkdir papers
 > solucao: mv Silva2010_energia.pdf Costa2014_solar.pdf Lima2016_clima.pdf papers/
 > solucao: mv "gastos viagem FINAL (2).xlsx" gastos_viagem.xlsx
 
@@ -326,6 +328,7 @@ MISSÃO: em `gastos.csv` (as contas da república), quantos gastos são de
 
 > dica: `grep mercado gastos.csv` primeiro, olhe o que sai
 > dica: agora filtre de novo pelo morador e conte as linhas que sobraram — tudo num cano só
+> solucao: head -3 gastos.csv
 > solucao: grep mercado gastos.csv | grep ',Caio,' | wc -l
 > solucao: responder 4
 
@@ -387,6 +390,7 @@ serviu em **mais dias**?
 
 > dica: o prato é a coluna 2; o cut separa colunas (`-d` é o separador)
 > dica: agora é a receita "o que mais aparece?" da explicação, trocando a coluna e o arquivo
+> solucao: head -3 bandejao.csv
 > solucao: cut -d, -f2 bandejao.csv | sort | uniq -c | sort -rn | head -3
 > solucao: responder feijoada
 
@@ -499,6 +503,7 @@ para `.jpg` minúsculo (o resto do nome igual).
 > dica: `cd camera` e ensaie o laço com echo, como no exemplo
 > dica: tem foto com espaço no nome — as aspas em "$f" não são opcionais
 > solucao: cd camera
+> solucao: ls
 > solucao: for f in *.JPG; do mv "$f" "${f%.JPG}.jpg"; done
 
 ```setup

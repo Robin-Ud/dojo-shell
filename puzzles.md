@@ -52,6 +52,7 @@ Apague de `Downloads/` todos os downloads que não terminaram: os arquivos
 > tags: glob, rm
 > dica: um padrão com * por extensão pega todos de uma vez. Ensaie com echo antes: ele mostra o que casou
 > dica: são duas extensões, então dois padrões — o rm aceita vários no mesmo comando
+> solucao: ls Downloads
 > solucao: rm Downloads/*.part Downloads/*.crdownload
 
 ```setup
@@ -97,6 +98,7 @@ Em `relatorios/` tem duas versões do relatório. Apague `relatório final (1).p
 > tags: aspas, rm
 > dica: sem aspas o shell vê 3 palavras: `relatório`, `final`, `(1).pdf`
 > dica: junte tudo numa palavra só: aspas em volta do caminho INTEIRO, ou comece o nome e aperte Tab
+> solucao: ls relatorios
 > solucao: rm "relatorios/relatório final (1).pdf"
 
 ```setup
@@ -255,6 +257,7 @@ subpastas, para `backup/tese`. A original fica como está.
 > tags: cp
 > dica: copiar pasta é diferente de copiar arquivo: o cp precisa descer em tudo que tem dentro
 > dica: a flag é a mesma ideia do rm que apaga pasta (*recursive*). A pasta backup/ já existe
+> solucao: ls tese
 > solucao: cp -r tese backup/
 
 ```setup
@@ -390,6 +393,7 @@ Quantas linhas tem o `chuva.csv` que está dentro de `dados_2024.tar.gz`?
 > tags: tar, wc
 > dica: primeiro descubra o que tem dentro do pacote sem extrair; depois extraia e conte
 > dica: no tar, `-t` lista e `-x` extrai; `-z` é o gzip e o `-f` vem logo antes do nome do pacote
+> solucao: tar -tzf dados_2024.tar.gz
 > solucao: tar -xzf dados_2024.tar.gz
 > solucao: wc -l dados/chuva.csv
 > solucao: responder 367
@@ -478,6 +482,7 @@ ficarem vazias depois que você apagar as de dentro. Arquivo nenhum some.
 > dica: o find acha por tipo e por condição, não só por nome. Liste as vazias antes de apagar
 > dica: tipo pasta é `-type d`; vazia é `-empty`
 > dica: o find também apaga o que achou, se terminar com a ação certa — e vai de dentro pra fora, então a que esvazia cai junto
+> solucao: find projeto -type d -empty
 > solucao: find projeto -type d -empty -delete
 
 ```setup
@@ -548,6 +553,7 @@ de `rascunhos/` muda.
 > tags: find, rm
 > dica: inverta: liste com find quem vai ser apagado, e só confie na lista quando não tiver nenhum .tex nela. Cuidado: tem oculto
 > dica: -type f pega só arquivos; -not nega o teste que vem logo depois; a ação de apagar vai sempre no fim
+> solucao: find rascunhos -type f -not -name '*.tex'
 > solucao: find rascunhos -type f -not -name '*.tex' -delete
 
 ```setup
@@ -582,6 +588,7 @@ Coloque o prefixo `praia_` no nome de todas as fotos `.jpg` de `viagem/`
 > dica: é um laço for com mv dentro; o nome novo é o prefixo grudado no $f — e tem nome com espaço
 > dica: `for f in *.jpg; do echo mv ___ ___; done` — lista certa? Tire o echo
 > solucao: cd viagem
+> solucao: ls
 > solucao: for f in *.jpg; do mv "$f" "praia_$f"; done
 
 ```setup
@@ -682,6 +689,7 @@ modificados nos **últimos 7 dias**. Os mais velhos ficam onde estão.
 > dica: o find filtra pela idade do arquivo. Liste os recentes e confira antes de mover qualquer coisa
 > dica: `-mtime` conta em dias; o sinal de menos quer dizer "menos de"
 > dica: o find roda um comando pra cada achado com `-exec ... {} \;` — o {} vira o nome do arquivo
+> solucao: ls -lt Downloads
 > solucao: mkdir recentes
 > solucao: find Downloads -type f -mtime -7 -exec mv {} recentes/ \;
 
@@ -785,6 +793,7 @@ O nome do orientador saiu errado — `Gustav0`, com **zero** — em várias nota
 > dica: primeiro descubra em quais arquivos o erro aparece, pra conferir no fim
 > dica: o sed troca com `s/velho/novo/`; um `g` no fim troca todas da linha
 > dica: sem `-i` o sed só imprime o resultado; com `-i` grava no arquivo
+> solucao: grep -c Gustav0 tcc/*.md
 > solucao: sed -i 's/Gustav0/Gustavo/g' tcc/*.md
 
 ```setup
@@ -811,6 +820,8 @@ com **um** cabeçalho no topo e depois as linhas de dados de todas as estações
 > dica: o cabeçalho vem de um arquivo só; os dados vêm de todos, sem o cabeçalho de cada um
 > dica: `>` cria o arquivo e `>>` acrescenta no fim — são dois comandos
 > dica: `tail -n +2` começa da linha 2; com vários arquivos ele imprime o nome de cada, e `-q` cala isso
+> solucao: ls estacoes
+> solucao: head -2 estacoes/*.csv
 > solucao: head -1 estacoes/campinas.csv > todas.csv
 > solucao: tail -q -n +2 estacoes/*.csv >> todas.csv
 
@@ -837,6 +848,7 @@ Quantos **mm** choveu no total em **março de 2025**, segundo `estacao.csv`?
 > dica: duas etapas: filtrar só as linhas de março, depois somar a coluna da chuva
 > dica: as datas começam com 2025-03; no grep, `^` casa só o começo da linha
 > dica: o awk soma assim: `{s+=$N} END {print s}` — falta escolher o N e o separador
+> solucao: head -3 estacao.csv
 > solucao: grep '^2025-03' estacao.csv | awk -F, '{s+=$4} END {print s}'
 > solucao: responder 235.8
 
@@ -857,6 +869,7 @@ Qual a **média** de valor (R$) dos gastos de **mercado** em
 > dica: média é soma dividida pela quantidade; o awk faz as duas na mesma passada
 > dica: `awk -F,` usa vírgula de separador; uma condição antes das chaves filtra as linhas
 > dica: `{s+=$4; n++} END {...}` — falta imprimir a divisão com 1 casa (`printf "%.1f\n"`)
+> solucao: head -3 gastos.csv
 > solucao: awk -F, '$3=="mercado" {s+=$4; n++} END {printf "%.1f\n", s/n}' gastos.csv
 > solucao: responder 21.6
 
@@ -878,6 +891,7 @@ Os livros em `kindle/` têm espaço no nome, e isso atrapalha no terminal. Renom
 > dica: é a mesma operação pra cada arquivo: um for com mv. O difícil é calcular o nome novo a partir do antigo
 > dica: o bash troca texto dentro de uma variável: ${var//de/para} troca TODAS as ocorrências. Teste com echo antes do mv, e aspas em tudo
 > dica: formato: for f in kindle/*; do mv "$f" "${___}"; done
+> solucao: ls kindle
 > solucao: for f in kindle/*' '*; do mv "$f" "${f// /_}"; done
 
 ```setup
@@ -904,6 +918,7 @@ Qual morador tem **mais gastos acima de R$ 20** em `gastos.csv`?
 > dica: filtre só os gastos acima de 20, depois conte quantos cada morador tem
 > dica: o awk filtra comparando coluna com número; cuidado com o cabeçalho
 > dica: contar repetidos é a receita da lição 11: cut, sort, uniq -c, sort -rn
+> solucao: head -3 gastos.csv
 > solucao: awk -F, 'NR>1 && $4 > 20' gastos.csv | cut -d, -f2 | sort | uniq -c | sort -rn | head -3
 > solucao: responder Caio
 
@@ -925,6 +940,7 @@ subpasta com o ano dela: `fotos/2023/`, `fotos/2024/`...
 > dica: `${f%%-*}` corta tudo a partir do PRIMEIRO `-`: `2024-03-12_x.jpg` → `2024`
 > dica: `for f in *.jpg; do mkdir -p ___ && mv ___ ___; done`
 > solucao: cd fotos
+> solucao: ls
 > solucao: for f in *.jpg; do mkdir -p "${f%%-*}" && mv "$f" "${f%%-*}/"; done
 
 ```setup
@@ -983,6 +999,7 @@ total=$(ls papers | wc -l)
 > dica: filtre as linhas de ERROR e olhe algumas: onde fica a hora?
 > dica: a hora está sempre na mesma posição — `cut -c` corta por posição de caractere
 > dica: depois, a receita de contar repetidos da lição 11
+> solucao: head -3 site.log
 > solucao: grep ERROR site.log | cut -c12-13 | sort | uniq -c | sort -rn | head -3
 > solucao: responder 03
 
@@ -1006,6 +1023,8 @@ os que estão dentro de pastas chamadas `cache` (essas o programa usa).
 > dica: liste todos os .tmp com find; depois tire da lista os de cache. Só apague com a lista certa
 > dica: `-not` nega o teste seguinte; `-path` casa o caminho inteiro com um padrão
 > dica: o padrão do -path é "qualquer coisa, /cache/, qualquer coisa" — no fim, a ação que apaga
+> solucao: find projeto -name '*.tmp'
+> solucao: find projeto -name '*.tmp' -not -path '*/cache/*'
 > solucao: find projeto -name '*.tmp' -not -path '*/cache/*' -delete
 
 ```setup

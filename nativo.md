@@ -487,6 +487,7 @@ O resto de `Downloads/` fica onde está.
 > tags: mv, glob
 > dica: o mv aceita vários arquivos e, no fim, a pasta de destino
 > dica: um asterisco seguido da extensão casa todas as fotos
+> solucao: ls Downloads
 > solucao: mv Downloads/*.jpg fotos/
 
 ```setup
@@ -536,6 +537,7 @@ Dentro de `velho/` tem quatro pastas. Apague as que estão **vazias** e só elas
 > tags: rmdir
 > dica: tem um comando que só apaga pasta vazia e recusa as outras
 > dica: pode mandar todas de uma vez: as cheias dão erro e ficam
+> solucao: ls -R velho
 > solucao: rmdir velho/*
 
 ```setup
@@ -606,6 +608,7 @@ fica intacto.
 > tags: cp, glob
 > dica: o asterisco funciona em qualquer parte do caminho, inclusive no nome da pasta
 > dica: um caminho com dois asteriscos pega os csv de todas as subpastas de uma vez; falta criar a pasta antes
+> solucao: ls -R projetos
 > solucao: mkdir entrega
 > solucao: cp projetos/*/*.csv entrega/
 
@@ -660,6 +663,7 @@ Mova **tudo** de `novos/` para `arquivo/`. Só que `arquivo/` já tem um
 > tags: mv
 > dica: o mv sobrescreve sem perguntar — resolva primeiro o arquivo que tem o nome repetido
 > dica: dois passos: o relatório com nome novo, depois o resto com asterisco
+> solucao: ls novos arquivo
 > solucao: mv novos/relatorio.txt arquivo/relatorio_novo.txt
 > solucao: mv novos/* arquivo/
 
@@ -926,6 +930,7 @@ Crie `semana.csv` com o **cabeçalho** de `estacao.csv` seguido das leituras de
 > tags: head, tail, pipe, redirect
 > dica: são dois pedaços: o cabeçalho, e depois um recorte do meio. O segundo entra com >>
 > dica: com o cabeçalho na linha 1, o dia 10 está na linha 11. Pegue até a linha do dia 16 e, dessas, as últimas 7
+> solucao: head -n 3 estacao.csv
 > solucao: head -n 1 estacao.csv > semana.csv
 > solucao: head -n 17 estacao.csv | tail -n 7 >> semana.csv
 

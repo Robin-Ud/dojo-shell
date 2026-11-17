@@ -60,6 +60,9 @@ no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 
   ferramenta/flag, sem a linha montada; (3) formato com buraco `___`, só nos
   difíceis. A solução só aparece no `desisto`. O `validar` reprova dica com trecho
   entre crases ≥80% parecido com uma linha da solução, ou que contenha a resposta.
+- Solução = o caminho de quem não conhece a arena: quando depende de nome, coluna
+  ou conteúdo que o enunciado não dá, ela olha antes de agir (`ls`, `head`, `tar -t`,
+  `find` sem `-delete`). É o que aparece como "solução de referência" no fim.
 - Pergunta com resposta única: ao gerar dado aleatório, garanta que não há empate.
 - Na trilha quem joga usa o busybox e o check usa o GNU: a resposta tem que bater
   nos dois. Ex.: texto pra `wc -w` sem palavra só de acento (`é`, `à`), que o
