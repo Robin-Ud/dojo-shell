@@ -725,6 +725,38 @@ mkdir -p notas
 resp "$(findmnt -no FSTYPE -T "$XEQUE_ARENA")"
 ```
 
+## s3-d · Pastas que não ocupam disco
+> etapa: 3
+> tipo: investigar
+> fichas: /proc, /sys, /dev, /run
+
+Nem toda pasta da árvore guarda coisa num disco. Quatro do primeiro nível são
+**montagens especiais**, que o kernel monta logo no começo do boot:
+
+  /proc    o kernel mostra os processos e o estado dele como arquivos (tipo proc)
+  /sys     o hardware e os drivers, um aparelho por pasta (tipo sysfs)
+  /dev     os dispositivos: disco, terminal, o /dev/null (tipo devtmpfs)
+  /run     o que só vale até desligar, guardado na RAM (tipo tmpfs)
+
+  $ findmnt -T /proc      em qual montagem a pasta cai, e de que tipo ela é
+  $ ls -l /proc/uptime    tamanho 0... e mesmo assim:
+  $ cat /proc/uptime      tem conteúdo. O kernel escreve na hora em que você lê.
+
+MISSÃO: qual é o **tipo** do sistema de arquivos montado em `/dev`?
+
+> dica: é a mesma pergunta das outras lições desta etapa, só que pra outra pasta
+> dica: o findmnt com a flag de target diz em qual montagem a pasta cai
+> solucao: findmnt -T /dev
+> solucao: responder "$(findmnt -no FSTYPE -T /dev)"
+
+```setup
+mkdir -p notas
+```
+
+```check
+resp "$(findmnt -no FSTYPE -T /dev)"
+```
+
 ## s3-p1 · 450 · Onde mora a sua casa
 > etapa: 3
 > tipo: investigar
@@ -916,4 +948,280 @@ mkdir -p notas
 ```check
 dev=$(findmnt -no SOURCE / | sed 's/\[.*//')
 resp "$(lsblk -rsno NAME,TYPE "$dev" | awk '$2=="disk"{print $1; exit}')"
+```
+
+## s3-p8 · 550 · Quantos cérebros
+> etapa: 3
+> tipo: investigar
+> fichas: /proc
+
+O `/proc/cpuinfo` é uma ficha do processador escrita pelo kernel: um bloco por
+núcleo que o sistema enxerga, e cada bloco começa com a linha `processor`.
+Quantos processadores (núcleos lógicos) esta máquina tem?
+
+> tags: proc, cpuinfo
+> dica: olhe o arquivo; ele é longo, mas se repete em blocos iguais
+> dica: conte só as linhas que começam com a palavra do primeiro campo de cada bloco
+> solucao: head -30 /proc/cpuinfo
+> solucao: responder "$(grep -c '^processor' /proc/cpuinfo)"
+
+```setup
+mkdir -p notas
+```
+
+```check
+resp "$(grep -c '^processor' /proc/cpuinfo)"
+```
+
+## s3-p9 · 650 · O buraco negro
+> etapa: 3
+> tipo: fazer
+> fichas: /dev
+
+O `./barulhento.sh` mistura o que interessa com avisos. Rode ele guardando em
+`saida.txt` **só a saída normal**. Os avisos (que vão pela saída de erro) têm
+que sumir: nada de arquivo pra eles, nem na tela.
+
+> tags: dev, redirect, null
+> dica: são dois canais: a saída normal (1) e a de erro (2); cada um se redireciona sozinho
+> dica: o /dev tem um arquivo que engole tudo que você escreve nele
+> solucao: cat barulhento.sh
+> solucao: ./barulhento.sh > saida.txt 2>/dev/null
+
+```setup
+cat > barulhento.sh <<'SH'
+#!/bin/sh
+echo "estação 1: 23 mm"
+echo "aviso: sensor 2 sem bateria" >&2
+echo "estação 2: 31 mm"
+echo "aviso: horário fora de sincronia" >&2
+echo "estação 3: 18 mm"
+SH
+chmod +x barulhento.sh
+```
+
+```check
+existe saida.txt
+[ "$(cat saida.txt)" = "$(printf 'estação 1: 23 mm\nestação 2: 31 mm\nestação 3: 18 mm')" ] \
+  || falha "saida.txt devia ter só as três linhas das estações (cat pra conferir)"
+grep -rl 'aviso:' --exclude=barulhento.sh . >/dev/null && falha "os avisos foram parar num arquivo; eles tinham que sumir"
+usou /dev/null
+```
+
+## s3-p10 · 600 · O tamanho do pacote
+> etapa: 3
+> tipo: investigar
+> fichas: /sys
+
+Cada placa de rede tem uma pasta em `/sys/class/net/`, e dentro dela um arquivo
+por característica. Qual é o **MTU** (o maior pacote que ela manda de uma vez)
+da interface `lo`, a que a máquina usa pra falar com ela mesma?
+
+> tags: sys, rede
+> requer: /sys/class/net/lo/mtu
+> dica: liste a pasta da interface: os nomes dos arquivos são as características
+> dica: o arquivo tem o nome da característica, em minúsculas
+> solucao: ls /sys/class/net/lo
+> solucao: responder "$(cat /sys/class/net/lo/mtu)"
+
+```setup
+mkdir -p notas
+```
+
+```check
+resp "$(cat /sys/class/net/lo/mtu)"
+```
+
+## s3-p11 · 500 · Kernels na prateleira
+> etapa: 3
+> tipo: investigar
+> fichas: /boot
+> requer: /boot
+
+O kernel mora no `/boot` num arquivo que começa com `vmlinuz`. Quantos arquivos
+`vmlinuz` tem lá agora? (o gerenciador de pacotes guarda mais de um, pra você
+poder voltar pro anterior se o novo der problema)
+
+> tags: boot, kernel
+> dica: liste o /boot e repare nos nomes que se repetem com versões diferentes
+> dica: um coringa pega todos os que começam igual; aí é contar
+> solucao: ls /boot
+> solucao: responder "$(ls -d /boot/vmlinuz* | wc -l)"
+
+```setup
+mkdir -p notas
+```
+
+```check
+resp "$(find /boot -maxdepth 1 -name 'vmlinuz*' | wc -l)"
+```
+
+## s3-p12 · 650 · Tudo leva pro /usr
+> etapa: 3
+> tipo: investigar
+> fichas: /sbin, /lib
+
+Quantos itens do primeiro nível do `/` são **atalhos que apontam pra dentro do
+`/usr`**?
+
+> tags: fhs, usrmerge, symlink
+> dica: o ls -l mostra pra onde cada atalho aponta, depois de uma seta
+> dica: filtre as linhas com seta cujo destino começa com usr (com ou sem / na frente) e conte
+> solucao: ls -l /
+> solucao: responder "$(ls -l / | grep -c -- '-> /\?usr/')"
+
+```setup
+mkdir -p notas
+```
+
+```check
+n=0
+for f in /*; do
+  [ -L "$f" ] || continue
+  case $(readlink "$f") in usr/*|/usr/*) n=$((n + 1));; esac
+done
+resp "$n"
+```
+
+## s3-p13 · 850 · O primeiro de todos
+> etapa: 3
+> tipo: investigar
+> fichas: /lib64
+> requer: /lib64/ld-linux-x86-64.so.2
+
+Todo programa traz gravado o caminho `/lib64/ld-linux-x86-64.so.2`: o carregador
+que liga as bibliotecas antes dele rodar. Mas esse caminho passa por atalho.
+Onde esse arquivo mora **de verdade**? Responda o caminho completo, sem atalho
+nenhum no meio.
+
+> tags: lib64, symlink, carregador
+> dica: o /lib64 é atalho, e o arquivo lá dentro também pode ser
+> dica: tem um comando que segue um atalho; com a flag certa ele segue todos até o fim
+> solucao: ls -ld /lib64 /lib64/ld-linux-x86-64.so.2
+> solucao: responder "$(readlink -f /lib64/ld-linux-x86-64.so.2)"
+
+```setup
+mkdir -p notas
+```
+
+```check
+resp "$(readlink -f /lib64/ld-linux-x86-64.so.2)"
+```
+
+## s3-p14 · 600 · A casa fechada
+> etapa: 3
+> tipo: investigar
+> fichas: /root
+
+Você não consegue nem listar o `/root`. Mas quem diz que a casa do root é ali é
+um arquivo que todo mundo lê: o `/etc/passwd`, uma linha por usuário, campos
+separados por `:` (nome, x, número, grupo, descrição, **casa**, **shell**).
+
+Qual é o **shell** do root nesta máquina?
+
+> tags: root, passwd
+> dica: ache a linha do usuário root nesse arquivo
+> dica: o shell é o último campo; o cut separa por um caractere que você escolhe
+> solucao: grep '^root:' /etc/passwd
+> solucao: responder "$(grep '^root:' /etc/passwd | cut -d: -f7)"
+
+```setup
+mkdir -p notas
+```
+
+```check
+sh=$(getent passwd root | cut -d: -f7)
+resp_um_de "$sh" "${sh##*/}"
+```
+
+## s3-p15 · 700 · Montado onde
+> etapa: 3
+> tipo: arrumar
+> fichas: /media, /mnt, /srv
+
+Na raiz falsa `raiz/`, cada coisa de `chegou/` vai pra uma de três pastas,
+**como o FHS manda**: `media`, `mnt` ou `srv`. Leia cada uma com `cat`. No
+fim, `chegou/` fica vazia.
+
+> tags: fhs, montagem
+> dica: quem montou? o sistema sozinho, quando você espetou, ou o admin à mão, por um tempo?
+> dica: e o que não foi montado por ninguém, mas a máquina entrega pra rede, vai pro terceiro lugar
+> solucao: grep -r . chegou
+> solucao: mv chegou/pendrive chegou/hd-backup raiz/media/
+> solucao: mv chegou/hd-velho chegou/imagem-iso raiz/mnt/
+> solucao: mv chegou/site chegou/downloads raiz/srv/
+
+```setup
+mkdir -p chegou raiz/media raiz/mnt raiz/srv
+c() { printf '%s\n' "$2" > "chegou/$1"; }
+c pendrive   "o pendrive que você espetou; apareceu sozinho no gerenciador de arquivos"
+c hd-backup  "o HD externo de backup; o sistema montou quando o cabo entrou"
+c hd-velho   "um HD antigo que o admin montou na mão, só hoje, pra copiar umas fotos"
+c imagem-iso "uma imagem de CD montada na mão pra espiar o que tem dentro"
+c site       "as páginas que esta máquina entrega pra quem acessa pela rede"
+c downloads  "os arquivos que esta máquina oferece pra outros baixarem"
+```
+
+```check
+nenhum 'chegou/*'
+certas=0; total=0
+while read -r alvo item; do
+  total=$((total + 1)); [ -e "raiz/$alvo/$item" ] && certas=$((certas + 1))
+done <<'LISTA'
+media pendrive
+media hd-backup
+mnt hd-velho
+mnt imagem-iso
+srv site
+srv downloads
+LISTA
+[ "$certas" = "$total" ] || falha "$certas de $total no lugar certo — releia com cat as que ficaram em dúvida"
+```
+
+## s3-p16 · 450 · Programas de fora
+> etapa: 3
+> tipo: investigar
+> fichas: /opt
+> requer: /opt
+
+Quantos itens (sem os ocultos) tem no `/opt` desta máquina? Cada um costuma ser
+um programa inteiro que veio de fora da distro.
+
+> tags: opt, fhs
+> dica: liste a pasta e conte
+> dica: um por linha, e o wc conta as linhas
+> solucao: ls /opt
+> solucao: responder "$(ls /opt | wc -l)"
+
+```setup
+mkdir -p notas
+```
+
+```check
+resp "$(ls /opt | wc -l)"
+```
+
+## s3-p17 · 550 · Pastas de ninguém
+> etapa: 3
+> tipo: investigar
+> fichas: /lost+found, /afs
+
+Duas pastas da raiz aparecem numa distro e não na outra, sem ninguém ter criado
+na mão: `/lost+found` e `/afs`. **Quantas** das duas existem nesta máquina?
+(0, 1 ou 2)
+
+> tags: fhs, ext4
+> dica: o ls aceita mais de um caminho; o que não existe ele reclama
+> dica: o tipo do sistema de arquivos do / ajuda a prever uma delas (a ficha diz qual)
+> solucao: ls -ld /lost+found /afs
+> solucao: responder "$(ls -d /lost+found /afs 2>/dev/null | wc -l)"
+
+```setup
+mkdir -p notas
+```
+
+```check
+n=0
+for d in /lost+found /afs; do [ -d "$d" ] && n=$((n + 1)); done
+resp "$n"
 ```
