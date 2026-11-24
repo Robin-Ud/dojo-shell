@@ -1617,3 +1617,336 @@ existe depois.txt
 printf 'trabalho/cap2/discussao.txt\ntrabalho/cap2/resultado.txt\n' | cmp -s - depois.txt \
   || falha "depois.txt devia ter os 2 arquivos mais novos que a prova, em ordem"
 ```
+
+## n6-a · Sobreviver no vi
+> etapa: 6
+> fichas: vi
+
+Numa VM crua não tem nano, nem VS Code: tem `vi`. Ele tem **modos**: no
+normal, cada tecla é um comando; no de inserção, você digita texto.
+
+  $ vi convite.txt     abre (no modo normal)
+    h j k l            ← ↓ ↑ → (as setas também funcionam)
+    i                  entra no modo de inserção, antes do cursor
+    Esc                volta pro modo normal
+    x                  apaga o caractere sob o cursor
+    dd                 apaga a linha inteira
+    u                  desfaz
+    /texto Enter       busca
+    :wq Enter          salva e sai        :q! Enter   sai SEM salvar
+
+Travou? **Esc, Esc, `:q!`, Enter.** Sempre funciona.
+
+MISSÃO: no `convite.txt`, a data está errada: troque `14/11` por `21/11`. E
+apague a linha que diz `RASCUNHO`. Salve e saia.
+
+> dica: ache a data com a busca; no modo normal, x apaga o que está sob o cursor, e o i deixa você digitar
+> dica: na linha do rascunho, dd apaga ela inteira; :wq salva e sai
+> solucao: # vi convite.txt → /14 → apagar 14 com x x → i 21 Esc → /RASCUNHO → dd → :wq
+> solucao: sed -i -e 's|14/11|21/11|' -e '/RASCUNHO/d' convite.txt
+
+```setup
+arq convite.txt <<'FIM'
+churrasco de fim de semestre
+RASCUNHO - apagar esta linha antes de mandar
+data: 14/11, a partir das 13h
+local: quintal da república
+cada um leva o que for beber
+FIM
+```
+
+```check
+printf 'churrasco de fim de semestre\ndata: 21/11, a partir das 13h\nlocal: quintal da república\ncada um leva o que for beber\n' \
+  | cmp -s - convite.txt || falha "convite.txt devia ficar igual, só com 21/11 e sem a linha do RASCUNHO"
+```
+
+## n6-b · Trocar sem abrir
+> etapa: 6
+> fichas: sed
+
+Pra trocar a mesma coisa em muitas linhas (ou muitos arquivos), não se abre
+editor: se passa o texto pelo `sed`, que aplica uma receita linha por linha.
+
+  $ sed 's/velho/novo/' a.txt       troca a 1ª ocorrência de cada linha (mostra na tela)
+  $ sed 's/velho/novo/g' a.txt      troca todas (g = global)
+  $ sed 's|/home/a|/home/b|' a.txt  outro separador, quando o texto tem /
+  $ sed 's/a/b/g' a.txt > b.txt     o original fica; o resultado vai pro b.txt
+
+O padrão é uma expressão regular: `.` casa qualquer caractere, `^` é o começo
+da linha e `$` o fim.
+
+MISSÃO: no `cardapio.txt`, todo `frango` virou `frago`. Crie `cardapio_certo.txt`
+com o texto **todo** corrigido. O original fica como está.
+
+> dica: é uma troca só, mas tem linha com o erro mais de uma vez
+> dica: sem o g no fim, só a primeira de cada linha é trocada
+> solucao: grep frago cardapio.txt
+> solucao: sed 's/frago/frango/g' cardapio.txt > cardapio_certo.txt
+
+```setup
+arq cardapio.txt <<'FIM'
+segunda: frago grelhado com arroz
+terça: macarrão ao sugo
+quarta: frago assado, farofa de frago
+quinta: feijoada
+sexta: escondidinho de frago com frago desfiado por cima
+FIM
+```
+
+```check
+existe cardapio_certo.txt
+sed 's/frago/frango/g' "$ORIG/cardapio.txt" | cmp -s - cardapio_certo.txt \
+  || falha "cardapio_certo.txt devia ser o cardápio com TODO frago trocado por frango"
+intacto cardapio.txt
+```
+
+## n6-c · No lugar e por endereço
+> etapa: 6
+> fichas: sed
+
+O sed também escolhe **quais linhas** e pode gravar no próprio arquivo:
+
+  $ sed -n '5,8p' a.txt            só as linhas 5 a 8 (-n: só imprime o que pedir)
+  $ sed '1d' a.csv                 sem a 1ª linha        sed '$d'  sem a última
+  $ sed '/^#/d' a.conf             sem as linhas que começam com #
+  $ sed '/sala 3/s/ok/FALHA/' log  troca só nas linhas que têm "sala 3"
+  $ sed -i 's/a/b/' a.txt          grava no próprio arquivo (-i = in place)
+
+Antes do `-i`, rode sem ele e olhe a saída: o `-i` não tem desfazer.
+(No Mac o `-i` pede um argumento: `sed -i '' ...`.)
+
+MISSÃO: no `app.conf`, mude **no próprio arquivo** o `nivel=1` pra `nivel=3`,
+mas **só na seção** `[producao]` (a linha logo depois dela). A seção `[teste]`
+também tem `nivel=1` e fica como está.
+
+> dica: as duas linhas são iguais; o que muda é o número da linha onde cada uma está
+> dica: o sed aceita um número de linha na frente do s; ache o número com o grep
+> solucao: grep -n nivel app.conf
+> solucao: sed -i '6s/nivel=1/nivel=3/' app.conf
+
+```setup
+arq app.conf <<'FIM'
+[teste]
+nivel=1
+porta=8081
+
+[producao]
+nivel=1
+porta=80
+FIM
+```
+
+```check
+printf '[teste]\nnivel=1\nporta=8081\n\n[producao]\nnivel=3\nporta=80\n' | cmp -s - app.conf \
+  || falha "app.conf devia ter nivel=3 só no [producao]; o [teste] continua nivel=1"
+```
+
+## n6-p1 · 850 · De novo a linha 42
+> etapa: 6
+
+O que está escrito na **linha 42** de `diario.txt`? Agora com um comando só.
+
+> tags: sed
+> dica: o sed pode imprimir uma linha pelo número, se você mandar ele ficar quieto no resto
+> solucao: responder "$(sed -n 42p diario.txt)"
+
+```setup
+awk 'BEGIN{ split("chuva fraca|sol forte|vento sul|garoa|nublado|calor seco|chuva forte|neblina",c,"|")
+  for(d=1;d<=80;d++) printf "dia %d: %s, %d graus\n", d, c[1+(d*3)%8], 14+(d*7)%17 }' > diario.txt
+```
+
+```check
+resp "$(sed -n 42p "$ORIG/diario.txt")"
+```
+
+## n6-p2 · 900 · Ano novo
+> etapa: 6
+
+A `agenda.txt` foi copiada do ano passado. Troque **no próprio arquivo** todo
+`2024` por `2025`.
+
+> tags: sed
+> dica: confira a troca na tela antes de gravar
+> dica: g pra todas da linha, -i pra gravar
+> solucao: grep 2024 agenda.txt
+> solucao: sed -i 's/2024/2025/g' agenda.txt
+
+```setup
+arq agenda.txt <<'FIM'
+10/03/2024 começo das aulas
+15/04/2024 prova de cálculo (sala 2024 do bloco B)
+20/05/2024 entrega do relatório
+01/07/2024 férias até 01/08/2024
+FIM
+```
+
+```check
+sed 's/2024/2025/g' "$ORIG/agenda.txt" | cmp -s - agenda.txt || falha "agenda.txt devia ter todo 2024 trocado por 2025"
+```
+
+## n6-p3 · 950 · Cabeçalho fora
+> etapa: 6
+
+Tire **no próprio arquivo** a primeira linha (o cabeçalho) de `dados.csv`.
+
+> tags: sed
+> dica: o d apaga linha; um número na frente diz qual
+> solucao: head -n 2 dados.csv
+> solucao: sed -i 1d dados.csv
+
+```setup
+gera_estacao dados.csv 2025 30 4
+```
+
+```check
+tail -n +2 "$ORIG/dados.csv" | cmp -s - dados.csv || falha "dados.csv devia ficar igual, só sem a 1ª linha"
+```
+
+## n6-p4 · 1000 · A casa mudou
+> etapa: 6
+
+O `backup.conf` aponta pra `/home/ana/docs`, mas a pasta agora é
+`/home/bia/arquivos`. Corrija **no próprio arquivo**, em todas as linhas.
+
+> tags: sed, separador
+> dica: o texto tem barras, e a barra é o separador do s///
+> dica: o sed aceita outro caractere como separador; o primeiro depois do s manda
+> solucao: grep home backup.conf
+> solucao: sed -i 's|/home/ana/docs|/home/bia/arquivos|g' backup.conf
+
+```setup
+arq backup.conf <<'FIM'
+origem=/home/ana/docs
+destino=/mnt/hd/backup
+excluir=/home/ana/docs/tmp
+log=/home/ana/docs/backup.log
+FIM
+```
+
+```check
+printf 'origem=/home/bia/arquivos\ndestino=/mnt/hd/backup\nexcluir=/home/bia/arquivos/tmp\nlog=/home/bia/arquivos/backup.log\n' \
+  | cmp -s - backup.conf || falha "backup.conf devia apontar pra /home/bia/arquivos em todas as linhas"
+```
+
+## n6-p5 · 1050 · Um trecho do log
+> etapa: 6
+
+Salve em `trecho.log` as linhas **100 a 120** de `servidor.log` (as duas incluídas).
+
+> tags: sed
+> dica: o sed aceita um intervalo de linhas: início, vírgula, fim
+> solucao: sed -n '100,120p' servidor.log > trecho.log
+
+```setup
+awk 'BEGIN{ for(i=1;i<=400;i++) printf "%04d %s requisição %d\n", i, (i%17==0)?"ERRO":"ok", i*7 }' > servidor.log
+```
+
+```check
+existe trecho.log
+sed -n '100,120p' "$ORIG/servidor.log" | cmp -s - trecho.log || falha "trecho.log devia ter as linhas 100 a 120, e só elas"
+```
+
+## n6-p6 · 1100 · Desligar sem apagar
+> etapa: 6
+
+No `servicos.conf`, **comente** (ponha `#` no começo) a linha que tem `modo=teste`,
+no próprio arquivo. Nenhuma outra muda.
+
+> tags: sed, endereço
+> dica: escolha a linha pelo conteúdo, e troque o começo dela
+> dica: um padrão entre barras antes do s diz em qual linha trocar; ^ é o começo
+> solucao: grep -n modo servicos.conf
+> solucao: sed -i '/modo=teste/s/^/#/' servicos.conf
+
+```setup
+arq servicos.conf <<'FIM'
+nome=painel
+modo=producao
+porta=80
+modo=teste
+porta_teste=8080
+FIM
+```
+
+```check
+printf 'nome=painel\nmodo=producao\nporta=80\n#modo=teste\nporta_teste=8080\n' | cmp -s - servicos.conf \
+  || falha "servicos.conf devia ter só a linha modo=teste comentada"
+```
+
+## n6-p7 · 1150 · Vírgula de número
+> etapa: 6
+
+O `medidas.txt` tem números com vírgula decimal (`12,5`) e também vírgula de
+texto (`altura, peso`). Crie `medidas_ponto.txt` trocando **só a vírgula
+decimal** por ponto. A vírgula entre palavras fica.
+
+> tags: sed, regex, grupos
+> dica: a vírgula decimal é a que tem dígito dos dois lados
+> dica: \( \) guarda um pedaço, e \1 \2 devolvem o que foi guardado
+> dica: `s/\(___\),\(___\)/\1.\2/g`
+> solucao: cat medidas.txt
+> solucao: sed 's/\([0-9]\),\([0-9]\)/\1.\2/g' medidas.txt > medidas_ponto.txt
+
+```setup
+arq medidas.txt <<'FIM'
+planta 1: altura, peso e folhas = 12,5 cm, 3,75 g, 8
+planta 2: altura, peso e folhas = 10,0 cm, 2,9 g, 6
+planta 3: sem medida, perdida
+planta 4: altura, peso e folhas = 15,25 cm, 4,1 g, 11
+FIM
+```
+
+```check
+existe medidas_ponto.txt
+printf 'planta 1: altura, peso e folhas = 12.5 cm, 3.75 g, 8\nplanta 2: altura, peso e folhas = 10.0 cm, 2.9 g, 6\nplanta 3: sem medida, perdida\nplanta 4: altura, peso e folhas = 15.25 cm, 4.1 g, 11\n' \
+  | cmp -s - medidas_ponto.txt || falha "medidas_ponto.txt devia ter ponto só nos decimais; a vírgula entre palavras fica"
+```
+
+## n6-p8 · 1200 · Faxina no texto
+> etapa: 6
+
+O `relatorio.txt` tem **linhas vazias** e **espaços sobrando no fim** das linhas.
+Arrume no próprio arquivo: sem linha vazia e sem espaço no fim de nenhuma linha.
+
+> tags: sed, regex
+> dica: são duas receitas; o sed aceita várias de uma vez com -e
+> dica: linha vazia é ^$; espaços no fim é " *$" (espaço, asterisco, fim)
+> solucao: cat relatorio.txt
+> solucao: sed -i -e 's/ *$//' -e '/^$/d' relatorio.txt
+
+```setup
+printf 'Relatório da semana   \n\nVisitas: 12  \nProblemas: nenhum\n\n\nPróxima reunião: sexta \n' > relatorio.txt
+```
+
+```check
+printf 'Relatório da semana\nVisitas: 12\nProblemas: nenhum\nPróxima reunião: sexta\n' | cmp -s - relatorio.txt \
+  || falha "relatorio.txt devia ficar sem linha vazia e sem espaço no fim das linhas"
+```
+
+## n6-p9 · 1250 · O professor trocou
+> etapa: 6
+
+Em **todos** os `.txt` de `disciplinas/`, troque `Prof. Silva` por `Profa. Souza`,
+no próprio arquivo. Os outros nomes ficam.
+
+> tags: sed, glob
+> dica: o sed -i aceita vários arquivos de uma vez
+> dica: o ponto casa qualquer caractere: no padrão, \. é o ponto de verdade
+> solucao: grep -l Silva disciplinas/*.txt
+> solucao: sed -i 's/Prof\. Silva/Profa. Souza/g' disciplinas/*.txt
+
+```setup
+mkdir -p disciplinas
+printf 'Cálculo I\nProf. Silva\nsala 12\n' > disciplinas/calculo.txt
+printf 'Física I\nProf. Lima\nmonitor: Prof. Silva\n' > disciplinas/fisica.txt
+printf 'Química\nProf. Silva e Prof. Ramos\nProfX Silva não é ele\n' > disciplinas/quimica.txt
+printf 'Prof. Silva\n' > disciplinas/notas.md
+```
+
+```check
+for f in calculo fisica quimica; do
+  sed 's/Prof\. Silva/Profa. Souza/g' "$ORIG/disciplinas/$f.txt" | cmp -s - "disciplinas/$f.txt" \
+    || falha "disciplinas/$f.txt devia ter todo Prof. Silva trocado por Profa. Souza, e mais nada"
+done
+intacto disciplinas/notas.md
+```
