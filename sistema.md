@@ -7,8 +7,9 @@ puzzle), mais três campos:
   detetive na máquina real (o check calcula a resposta na hora); fazer e arrumar
   mexem só na arena.
 - `> requer: systemd, rpm|dpkg` — cada termo precisa de uma das alternativas
-  (comando, caminho que existe, ou `systemd` = PID 1 é o systemd). Sem isso, o
-  item some nessa máquina e o `validar` pula.
+  (comando, caminho que existe, `systemd` = PID 1 é o systemd, ou `tex:pacote` =
+  `pacote.sty` na árvore do TeX Live). Sem isso, o item some nessa máquina e o
+  `validar` pula.
 - `> sem: ss` — o comando vira um impostor que recusa; o check usa `nao_usou`.
 
 O shell vê a máquina inteira, mas só escreve na arena (landlock). Resposta ao

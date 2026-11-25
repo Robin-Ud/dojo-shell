@@ -117,8 +117,9 @@ no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 
   `fichas_lidas.txt`. NO_NEW_PRIVS junto (o sudo não roda). TMPDIR e XDG_STATE/CACHE
   vão pra raiz; `$XEQUE_CASA` = home real (só leitura). Não usar bwrap: user namespace
   mostra root como nobody e o AppArmor do Mint bloqueia.
-- `> tipo: investigar | fazer | arrumar`; `> requer: a|b, c` (comando, caminho ou
-  `systemd`; o item some na máquina que não tem e o `validar` mostra "pulado");
+- `> tipo: investigar | fazer | arrumar`; `> requer: a|b, c` (comando, caminho,
+  `systemd` ou `tex:pacote` = `pacote.sty` na árvore do TeX Live; o item some na
+  máquina que não tem e o `validar` mostra "pulado");
   `> sem: cmd` (impostor na frente do PATH + `nao_usou cmd` no check).
 - Check extra: `$DISTRO` (fedora | debian | outro), `resp_um_de`, `nao_usou`,
   `$SHELL_PID` (o shell de quem joga; o `validar` roda o check como filho do shell

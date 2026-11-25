@@ -183,14 +183,25 @@ def carregar_itens(cfg: dict, chave: str) -> list[dict]:
     ids = {it['id'] for it in base}
     return [troca.get(it['id'], it) for it in base] + [it for i, it in troca.items() if i not in ids]
 
+_TEM_CACHE: dict[str, bool] = {}  # o kpsewhich do `tex:` é processo: pergunta uma vez
+
 def _tem(alvo: str) -> bool:
+    if alvo in _TEM_CACHE:
+        return _TEM_CACHE[alvo]
     if alvo == 'systemd':  # o PID 1 é o systemd (em container costuma não ser)
-        return os.path.isdir('/run/systemd/system')
-    return os.path.exists(alvo) if alvo.startswith('/') else bool(shutil.which(alvo))
+        r = os.path.isdir('/run/systemd/system')
+    elif alvo.startswith('tex:'):  # pacote do TeX Live: o .sty existe na árvore?
+        r = bool(shutil.which('kpsewhich')) and subprocess.run(
+            ['kpsewhich', f'{alvo[4:]}.sty'], capture_output=True).returncode == 0
+    else:
+        r = os.path.exists(alvo) if alvo.startswith('/') else bool(shutil.which(alvo))
+    _TEM_CACHE[alvo] = r
+    return r
 
 def falta_requer(it: dict) -> str:
     """`> requer: systemd, rpm|dpkg`: cada termo precisa de uma das alternativas
-    (comando no PATH, caminho que existe ou `systemd`). Devolve o primeiro que falta."""
+    (comando no PATH, caminho que existe, `systemd` ou `tex:pacote` = o .sty na
+    árvore do TeX Live). Devolve o primeiro que falta."""
     return next((t for t in it['requer'] if not any(_tem(a.strip()) for a in t.split('|'))), '')
 
 def parse_fichas(name: str) -> list[dict]:
