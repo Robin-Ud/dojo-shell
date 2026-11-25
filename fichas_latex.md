@@ -453,8 +453,8 @@ espaçamento ao redor das fórmulas destacadas.
   olhe      `carregou amsmath.sty` no .fls é a prova de que ele entrou mesmo
   exemplo   todo preâmbulo de TCC ou artigo com conta começa com amsmath (e, pra
             símbolo, `amssymb`): é a primeira linha depois da classe
-  cuidado   o amsmath avisa no log quando você usa `$$` ou `eqnarray` e não melhora
-            o que já está torto: ele dá ferramenta, não corrige o jeito
+  cuidado   ele não reclama de `$$` nem de `eqnarray`: compila calado e sai torto.
+            O amsmath dá ferramenta, não corrige o jeito
 
 ## equation · 1984
 > etapa: 3
