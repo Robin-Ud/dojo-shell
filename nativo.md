@@ -1273,6 +1273,95 @@ tail -n +2 "$ORIG/gastos.csv" | awk -F, '$3=="mercado"{print $4}' | sort -rn | h
   || falha "top3.txt devia ter só os 3 maiores valores de mercado, um por linha, do maior pro menor"
 ```
 
+## n4-p10 · 1100 · Campeão do lanche
+> etapa: 4
+
+Em `gastos.csv`, qual **morador** lançou mais gastos de **lanche**?
+
+> tags: grep, cut, sort, uniq
+> dica: dois filtros antes do ranking: ficar só com as linhas de lanche, depois separar a coluna do morador
+> dica: `grep ___ | cut ___ | sort | uniq -c | sort ___ | head -n 1`
+> solucao: head -n 3 gastos.csv
+> solucao: grep ',lanche,' gastos.csv | cut -d, -f2 | sort | uniq -c | sort -rn | head -n 3
+> solucao: responder "$(grep ',lanche,' gastos.csv | cut -d, -f2 | sort | uniq -c | sort -rn | head -n 1 | tr -s ' ' | cut -d' ' -f3)"
+
+```setup
+gera_gastos gastos.csv 150 15
+```
+
+```check
+resp "$(tail -n +2 "$ORIG/gastos.csv" | grep ',lanche,' | cut -d, -f2 | sort | uniq -c | sort -rn | head -n 1 | awk '{print $2}')"
+```
+
+## n4-p11 · 1150 · Ranking de categorias
+> etapa: 4
+
+Crie `ranking.txt` com as **categorias** de `gastos.csv` (coluna 3), uma por
+linha, da que tem **mais** gastos lançados pra que tem **menos**. Só os nomes:
+sem o cabeçalho e sem as contagens.
+
+> tags: cut, sort, uniq, tr
+> dica: o ranking você já sabe fazer; o difícil é tirar o número que o uniq -c coloca na frente, com espaços
+> dica: depois do ranking, `tr -s ' '` junta os espaços seguidos, e aí o cut consegue pegar o último campo
+> solucao: head -n 3 gastos.csv
+> solucao: tail -n +2 gastos.csv | cut -d, -f3 | sort | uniq -c | sort -rn | tr -s ' ' | cut -d' ' -f3 > ranking.txt
+
+```setup
+gera_gastos gastos.csv 150 12
+```
+
+```check
+existe ranking.txt
+tail -n +2 "$ORIG/gastos.csv" | cut -d, -f3 | sort | uniq -c | sort -rn | awk '{print $2}' | cmp -s - ranking.txt \
+  || falha "ranking.txt devia ter só os nomes das categorias, da mais frequente pra menos, sem o cabeçalho"
+```
+
+## n4-p12 · 1200 · A palavra da chuva
+> etapa: 4
+
+O `diario.txt` tem frases soltas do caderno de campo. Qual é a **palavra que
+mais aparece** (em qualquer linha)?
+
+> tags: tr, sort, uniq
+> dica: o uniq conta linhas, e aqui cada linha tem várias palavras; você precisa de uma palavra por linha
+> dica: o tr troca um caractere por outro, e a quebra de linha também é um caractere (`\n`)
+> solucao: head -n 3 diario.txt
+> solucao: tr ' ' '\n' < diario.txt | sort | uniq -c | sort -rn | head -n 3
+> solucao: responder "$(tr ' ' '\n' < diario.txt | sort | uniq -c | sort -rn | head -n 1 | tr -s ' ' | cut -d' ' -f3)"
+
+```setup
+awkr -v s=4 'BEGIN{ semente(s)
+  split("chuva seca milho adubo praga safra colheita plantio irrigacao solo",p," ")
+  for(i=1;i<=8;i++){ l=""; for(j=1;j<=7;j++) l=l (j>1?" ":"") p[1+int(rnd()*rnd()*10)]; print l } }' > diario.txt
+```
+
+```check
+resp "$(tr ' ' '\n' < "$ORIG/diario.txt" | sort | uniq -c | sort -rn | head -n 1 | awk '{print $2}')"
+```
+
+## n4-p13 · 1250 · Mesmo e-mail, caixa diferente
+> etapa: 4
+
+O `emails.txt` tem um e-mail por linha, mas o pessoal digitou de qualquer jeito
+(`Ana@usp.br`, `ANA@USP.BR`, `ana@usp.br`). Para e-mail, maiúscula e minúscula
+são o **mesmo** endereço. Quantos **endereços diferentes** existem na lista?
+
+> tags: tr, sort, uniq, wc
+> dica: se as letras forem todas do mesmo tamanho, as variações viram a mesma linha
+> dica: `tr` com as classes `[:upper:]` e `[:lower:]`, depois sort -u e contar as linhas
+> solucao: head emails.txt
+> solucao: responder "$(tr '[:upper:]' '[:lower:]' < emails.txt | sort -u | wc -l)"
+
+```setup
+awkr -v s=3 'BEGIN{ semente(s)
+  split("ana bia caio duda edu fabi gabi hugo",n," "); split("gmail.com usp.br",d," ")
+  for(i=1;i<=30;i++){ e=n[1+int(rnd()*8)] "@" d[1+int(rnd()*2)]; if(rnd()<0.4) e=toupper(e); else if(rnd()<0.3) e=toupper(substr(e,1,1)) substr(e,2); print e } }' > emails.txt
+```
+
+```check
+resp "$(tr '[:upper:]' '[:lower:]' < "$ORIG/emails.txt" | sort -u | wc -l)"
+```
+
 ## n5-a · Achar pelo nome
 > etapa: 5
 > fichas: find
