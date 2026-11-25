@@ -2510,3 +2510,580 @@ grep -q 'Overfull' "$LOG" && falha "a tabela ainda passa da margem: veja o Overf
 no_pdf "semana fechada no meio do mês, sem poder entrar no campo"
 no_pdf "dias"
 ```
+
+## x4-erro · 350 · Duas linhas numa
+> etapa: 4
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+A tabela do consumo não compila: `Extra alignment tab has been changed to \cr`.
+O LaTeX está contando mais células numa linha do que o preâmbulo permite, e o
+conserto é de um caractere. A tabela continua com três colunas e as duas
+leituras.
+
+> tags: tabela
+> dica: o erro aparece na linha de baixo, mas a culpa é da de cima: o LaTeX não soube onde ela acabou
+> dica: veja `ficha tabular`: a célula se separa com um sinal e a linha se encerra com outro
+> solucao: sed -i 's|& 112,50$|\& 112,50 \\\\\\\\|' main.tex
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\usepackage{booktabs}
+\begin{document}
+Leituras do hidrômetro:
+
+\begin{tabular}{lrr}
+\toprule
+Mês & Consumo & Valor \\
+\midrule
+Janeiro & 12 & 112,50
+Fevereiro & 15 & 98,00 \\
+\bottomrule
+\end{tabular}
+\end{document}
+X
+```
+
+```check
+compila
+no_pdf "Janeiro"
+no_pdf "Fevereiro"
+no_pdf "112,50"
+no_pdf "98,00"
+[ "$(_tex | grep -c 'Fevereiro')" = 1 ] || falha "a tabela tem as duas leituras, uma em cada linha"
+```
+
+## x4-colunas · 400 · Número à esquerda
+> etapa: 4
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+A tabela do rateio compila, mas as três colunas estão alinhadas à esquerda: as
+casas decimais de um valor não ficam embaixo das do outro, e o olho perde a
+comparação. Deixe como no `objetivo.pdf`, mexendo só no preâmbulo: rótulo à
+esquerda, os dois números à direita.
+
+> tags: tabela
+> dica: o alinhamento de cada coluna é declarado uma vez, antes de qualquer célula
+> dica: veja `ficha tabular`: uma letra por coluna, e número pede a letra do lado direito
+> solucao: sed -i 's|{tabular}{lll}|{tabular}{lrr}|' main.tex
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\usepackage{booktabs}
+\begin{document}
+Rateio por quarto:
+
+\begin{tabular}{lll}
+\toprule
+Quarto & Água & Luz \\
+\midrule
+Quarto 1 & 112,50 & 84,30 \\
+Quarto 2 & 98,00 & 112,00 \\
+Quarto 3 & 7,40 & 9,60 \\
+\bottomrule
+\end{tabular}
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\usepackage{booktabs}
+\begin{document}
+Rateio por quarto:
+
+\begin{tabular}{lrr}
+\toprule
+Quarto & Água & Luz \\
+\midrule
+Quarto 1 & 112,50 & 84,30 \\
+Quarto 2 & 98,00 & 112,00 \\
+Quarto 3 & 7,40 & 9,60 \\
+\bottomrule
+\end{tabular}
+\end{document}
+X
+```
+
+```check
+compila
+usou_tex '\\begin\{tabular\}\{ *l *r *r *\}' "o preâmbulo tem que pedir os dois números à direita"
+no_pdf "112,50"
+no_pdf "9,60"
+no_pdf "Quarto 3"
+```
+
+## x4-hline · 500 · Grade de planilha
+> etapa: 4
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+A tabela das contas veio desenhada como planilha: linha vertical entre todas as
+colunas, horizontal entre todas as linhas, e uma linha curta a mais no meio.
+Deixe no desenho de tabela de revista, como no `objetivo.pdf` — e sem o
+`\hline`, que não convive com as linhas novas.
+
+> tags: tabela
+> dica: são três linhas horizontais no fim das contas, e nenhuma vertical: uma em cima, uma debaixo do cabeçalho, uma fechando
+> dica: os comandos vêm de um pacote que precisa ser carregado; veja `ficha booktabs`
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \usepackage{booktabs}
+> solucao: \begin{document}
+> solucao: Leituras do hidrômetro:
+> solucao:
+> solucao: \begin{tabular}{lrr}
+> solucao: \toprule
+> solucao: Mês & Consumo & Valor \\
+> solucao: \midrule
+> solucao: Janeiro & 12 & 112,50 \\
+> solucao: Fevereiro & 15 & 98,00 \\
+> solucao: Março & 11 & 104,20 \\
+> solucao: \bottomrule
+> solucao: \end{tabular}
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+Leituras do hidrômetro:
+
+\begin{tabular}{|l|r|r|}
+\hline
+Mês & Consumo & Valor \\
+\hline
+Janeiro & 12 & 112,50 \\ \hline
+Fevereiro & 15 & 98,00 \\
+\cline{1-2}
+Março & 11 & 104,20 \\ \hline
+\end{tabular}
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\usepackage{booktabs}
+\begin{document}
+Leituras do hidrômetro:
+
+\begin{tabular}{lrr}
+\toprule
+Mês & Consumo & Valor \\
+\midrule
+Janeiro & 12 & 112,50 \\
+Fevereiro & 15 & 98,00 \\
+Março & 11 & 104,20 \\
+\bottomrule
+\end{tabular}
+\end{document}
+X
+```
+
+```check
+compila
+carregou booktabs.sty "as linhas novas vêm do booktabs"
+usou_tex '\\toprule' "falta a linha de cima"
+usou_tex '\\midrule' "falta a linha debaixo do cabeçalho"
+usou_tex '\\bottomrule' "falta a linha que fecha"
+nao_usou_tex '\\hline' "o \\hline sai: ele não convive com as linhas do booktabs"
+nao_usou_tex '\\cline' "a linha curta do meio não separa dado de dado"
+nao_usou_tex '\\begin\{tabular\}\{[^}]*\|' "ainda tem linha vertical no preâmbulo"
+no_pdf "104,20"
+no_pdf "Março"
+```
+
+## x4-decimal · 600 · A vírgula dançando
+> etapa: 4
+> tipo: arrumar
+> requer: latexmk, pdftotext, tex:siunitx
+
+Na tabela do semestre os valores têm número de casas diferente, e a coluna `r`
+alinha pela direita: a vírgula de um fica embaixo do zero do outro. Faça a
+coluna entender número e alinhar pela vírgula, como no `objetivo.pdf` — os
+valores passam a ser digitados com ponto, e quem escreve a vírgula é o
+documento.
+
+> tags: tabela, numero
+> dica: a coluna de número vira um tipo de coluna que lê o valor em vez de só empurrar pra direita
+> dica: o tipo de coluna vem de um pacote, e a vírgula decimal se decide uma vez no preâmbulo; veja `ficha scolumn`
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \usepackage{booktabs}
+> solucao: \usepackage{siunitx}
+> solucao: \sisetup{output-decimal-marker={,}}
+> solucao: \begin{document}
+> solucao: Gasto da casa por mês:
+> solucao:
+> solucao: \begin{tabular}{l S[table-format=4.2]}
+> solucao: \toprule
+> solucao: Mês & {Valor} \\
+> solucao: \midrule
+> solucao: Janeiro & 1250.00 \\
+> solucao: Fevereiro & 98.50 \\
+> solucao: Março & 7.40 \\
+> solucao: \bottomrule
+> solucao: \end{tabular}
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\usepackage{booktabs}
+\begin{document}
+Gasto da casa por mês:
+
+\begin{tabular}{lr}
+\toprule
+Mês & Valor \\
+\midrule
+Janeiro & 1250,00 \\
+Fevereiro & 98,5 \\
+Março & 7,4 \\
+\bottomrule
+\end{tabular}
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}}
+\begin{document}
+Gasto da casa por mês:
+
+\begin{tabular}{l S[table-format=4.2]}
+\toprule
+Mês & {Valor} \\
+\midrule
+Janeiro & 1250.00 \\
+Fevereiro & 98.50 \\
+Março & 7.40 \\
+\bottomrule
+\end{tabular}
+\end{document}
+X
+```
+
+```check
+compila
+carregou siunitx.sty "a coluna que entende número vem do siunitx"
+usou_tex 'S\[' "a coluna dos valores tem que ser do tipo que lê número, com o formato pedido"
+usou_tex 'output-decimal-marker' "quem escreve a vírgula é o documento, não a célula"
+no_pdf "1250,00"
+no_pdf "98,50" "o valor tem que sair com as duas casas: é o formato da coluna"
+no_pdf "7,40"
+```
+
+## x4-unidade · 650 · Unidade em toda célula
+> etapa: 4
+> tipo: arrumar
+> requer: latexmk, pdftotext, tex:siunitx
+
+A tabela da conta de luz repete "kWh" em cada célula, e por isso a coluna é de
+texto alinhado à esquerda. Unidade vai uma vez, no cabeçalho, e a coluna passa a
+ser de número — como no `objetivo.pdf`. O cabeçalho da coluna de número vai
+entre chaves, senão o tipo novo de coluna tenta ler ele como valor.
+
+> tags: tabela, numero
+> dica: o que repete em toda célula não é dado: é o nome da coluna
+> dica: tirando a unidade, a célula fica só com número — e aí vale a coluna que alinha pela vírgula (`ficha scolumn`)
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \usepackage{booktabs}
+> solucao: \usepackage{siunitx}
+> solucao: \sisetup{output-decimal-marker={,}}
+> solucao: \begin{document}
+> solucao: Consumo de luz do semestre:
+> solucao:
+> solucao: \begin{tabular}{l S[table-format=3.0]}
+> solucao: \toprule
+> solucao: Mês & {Consumo (kWh)} \\
+> solucao: \midrule
+> solucao: Janeiro & 320 \\
+> solucao: Fevereiro & 298 \\
+> solucao: Março & 341 \\
+> solucao: \bottomrule
+> solucao: \end{tabular}
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\usepackage{booktabs}
+\begin{document}
+Consumo de luz do semestre:
+
+\begin{tabular}{ll}
+\toprule
+Mês & Consumo \\
+\midrule
+Janeiro & 320 kWh \\
+Fevereiro & 298 kWh \\
+Março & 341 kWh \\
+\bottomrule
+\end{tabular}
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\sisetup{output-decimal-marker={,}}
+\begin{document}
+Consumo de luz do semestre:
+
+\begin{tabular}{l S[table-format=3.0]}
+\toprule
+Mês & {Consumo (kWh)} \\
+\midrule
+Janeiro & 320 \\
+Fevereiro & 298 \\
+Março & 341 \\
+\bottomrule
+\end{tabular}
+\end{document}
+X
+```
+
+```check
+compila
+carregou siunitx.sty "a coluna de número vem do siunitx"
+usou_tex 'S\[' "a coluna do consumo tem que ser do tipo que lê número"
+[ "$(_tex | grep -o 'kWh' | wc -l)" = 1 ] || falha "a unidade aparece uma vez só, no cabeçalho"
+no_pdf "Consumo (kWh)" "a unidade tem que sair no cabeçalho da coluna"
+no_pdf "341"
+no_pdf "Fevereiro"
+```
+
+## x4-larga · 700 · A tabela que passou da margem
+> etapa: 4
+> tipo: arrumar
+> requer: latexmk, pdftotext, tex:tabularx
+
+A tabela de tratamentos tem uma coluna de descrição comprida, e ela não quebra:
+a tabela passa da margem (o `Overfull \hbox` aparece no log do `compilar`) e o
+texto some na borda da folha. Faça a descrição quebrar dentro da coluna, usando
+a largura do texto do documento — **sem** medida em centímetro chumbada, que
+morre quando a margem muda.
+
+> tags: tabela
+> dica: `l`, `c` e `r` não quebram linha nenhuma: a coluna de texto precisa de outro tipo
+> dica: existe um ambiente de tabela que recebe a largura total e uma coluna que ocupa o que sobra; veja `ficha pcolumn`
+> dica: ainda sobra um Overfull de 15pt: tabela do tamanho exato do texto também leva o recuo do parágrafo, e some dentro de um ambiente que centraliza (`___{center}`)
+> solucao: perl -0pi -e 's/\\usepackage\{booktabs\}/\\usepackage{booktabs}\n\\usepackage{tabularx}/; s/\\begin\{tabular\}\{ll\}/\\begin{center}\n\\begin{tabularx}{\\textwidth}{lX}/; s/\\end\{tabular\}/\\end{tabularx}\n\\end{center}/' main.tex
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\usepackage{booktabs}
+\begin{document}
+Tratamentos da oficina de compostagem:
+
+\begin{tabular}{ll}
+\toprule
+Tratamento & Descrição \\
+\midrule
+T1 & pilha revirada toda semana, com folha seca e resto de cozinha \\
+T2 & pilha sem revirar, coberta com lona preta até o fim do mês \\
+\bottomrule
+\end{tabular}
+\end{document}
+X
+```
+
+```check
+compila
+carregou tabularx.sty "a coluna que divide a largura que sobra vem do tabularx"
+usou_tex '\\begin\{tabularx\}' "o ambiente que recebe a largura total é o tabularx"
+usou_tex 'textwidth|linewidth' "a largura é a do texto do documento, não um número de centímetros"
+usou_tex '\{ *l *X *\}' "a coluna da descrição é a que ocupa o resto da linha"
+grep -q 'Overfull' "$LOG" && falha "a tabela ainda passa da margem: veja o Overfull no log"
+no_pdf "pilha revirada toda semana, com folha seca e resto de cozinha"
+no_pdf "coberta com lona preta até o fim do mês"
+```
+
+## x4-cabecalho · 750 · Grupo repetido no cabeçalho
+> etapa: 4
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+No caderno de campo, o cabeçalho repete o nome do grupo em cada coluna: "Chuva
+(mm)", "Chuva (dias)", "Temp (min)", "Temp (max)". São dois grupos de duas
+medidas: ponha cada nome uma vez, abrangendo as duas colunas dele, com a linha
+curta embaixo — como no `objetivo.pdf`.
+
+> tags: tabela
+> dica: o cabeçalho passa a ter dois andares: em cima o nome do grupo, embaixo a medida de cada coluna
+> dica: uma célula que vale por duas colunas tem comando próprio, e a linha curta vem do booktabs; veja `ficha multicolumn`
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \usepackage{booktabs}
+> solucao: \begin{document}
+> solucao: Caderno de campo, primeiro trimestre:
+> solucao:
+> solucao: \begin{tabular}{lrrrr}
+> solucao: \toprule
+> solucao: & \multicolumn{2}{c}{Chuva} & \multicolumn{2}{c}{Temp} \\
+> solucao: \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+> solucao: Mês & mm & dias & min & max \\
+> solucao: \midrule
+> solucao: Janeiro & 120 & 11 & 18 & 31 \\
+> solucao: Fevereiro & 86 & 7 & 19 & 32 \\
+> solucao: Março & 142 & 13 & 17 & 29 \\
+> solucao: \bottomrule
+> solucao: \end{tabular}
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\usepackage{booktabs}
+\begin{document}
+Caderno de campo, primeiro trimestre:
+
+\begin{tabular}{lrrrr}
+\toprule
+Mês & Chuva (mm) & Chuva (dias) & Temp (min) & Temp (max) \\
+\midrule
+Janeiro & 120 & 11 & 18 & 31 \\
+Fevereiro & 86 & 7 & 19 & 32 \\
+Março & 142 & 13 & 17 & 29 \\
+\bottomrule
+\end{tabular}
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\usepackage{booktabs}
+\begin{document}
+Caderno de campo, primeiro trimestre:
+
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Chuva} & \multicolumn{2}{c}{Temp} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+Mês & mm & dias & min & max \\
+\midrule
+Janeiro & 120 & 11 & 18 & 31 \\
+Fevereiro & 86 & 7 & 19 & 32 \\
+Março & 142 & 13 & 17 & 29 \\
+\bottomrule
+\end{tabular}
+\end{document}
+X
+```
+
+```check
+compila
+[ "$(_tex | grep -o '\\multicolumn' | wc -l)" = 2 ] || falha "são dois grupos: um nome pra cada par de colunas"
+[ "$(_tex | grep -o '\\cmidrule' | wc -l)" = 2 ] || falha "cada grupo leva a linha curta embaixo do nome dele"
+[ "$(_pdftxt | grep -o 'Chuva' | wc -l)" = 1 ] || falha "o nome do grupo aparece uma vez, não em cada coluna"
+[ "$(_pdftxt | grep -o 'Temp' | wc -l)" = 1 ] || falha "o nome do grupo aparece uma vez, não em cada coluna"
+no_pdf "dias"
+no_pdf "142"
+```
+
+## x4-monta · 800 · Da anotação pra tabela
+> etapa: 4
+> tipo: fazer
+> requer: latexmk, pdftotext
+
+O `dados.txt` tem as leituras anotadas no caderno, uma por linha. Monte com elas
+a tabela do relatório no `main.tex`, no desenho de tabela de revista (três
+linhas horizontais, nenhuma vertical), com o mês à esquerda e os dois números à
+direita, e o cabeçalho que já está escrito na primeira linha do arquivo. O
+`dados.txt` fica intacto.
+
+> tags: tabela
+> dica: olhe o arquivo antes: quantas colunas são, qual é o cabeçalho e quantas linhas de dado existem
+> dica: o preâmbulo de colunas vem primeiro, as três linhas horizontais são do booktabs (`ficha booktabs`)
+> solucao: cat dados.txt
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \usepackage{booktabs}
+> solucao: \begin{document}
+> solucao: Leituras do semestre:
+> solucao:
+> solucao: \begin{tabular}{lrr}
+> solucao: \toprule
+> solucao: Mês & Consumo & Valor \\
+> solucao: \midrule
+> solucao: Abril & 14 & 108,40 \\
+> solucao: Maio & 11 & 96,20 \\
+> solucao: Junho & 9 & 88,70 \\
+> solucao: \bottomrule
+> solucao: \end{tabular}
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq dados.txt <<'X'
+Mês Consumo Valor
+Abril 14 108,40
+Maio 11 96,20
+Junho 9 88,70
+X
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+Leituras do semestre:
+\end{document}
+X
+```
+
+```check
+compila
+intacto dados.txt
+carregou booktabs.sty "o desenho de tabela de revista vem do booktabs"
+usou_tex '\\begin\{tabular\}\{ *l *r *r *\}' "três colunas: mês à esquerda, os dois números à direita"
+usou_tex '\\toprule' "falta a linha de cima"
+usou_tex '\\midrule' "falta a linha debaixo do cabeçalho"
+usou_tex '\\bottomrule' "falta a linha que fecha"
+nao_usou_tex '\\hline' "no desenho de revista não entra \\hline"
+for v in Abril Maio Junho 108,40 96,20 88,70 Consumo; do
+  no_pdf "$v" "falta $v na tabela"
+done
+```
+
+## x4-pagina · 900 · Tabela que não cabe na página
+> etapa: 4
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+A série de leituras tem 60 linhas e a tabela é uma caixa só: ela passa do fim da
+página e o que sobra se perde na borda. Faça a tabela quebrar entre as páginas,
+repetindo o cabeçalho em cada uma — e não mude nenhum dado.
+
+> tags: tabela
+> dica: `tabular` é uma caixa fechada: o que você precisa é de um ambiente de tabela que saiba virar a página
+> dica: nele, você marca até onde vai o cabeçalho que repete; veja `ficha longtable`
+> solucao: perl -0pi -e 's/\\usepackage\{booktabs\}/\\usepackage{booktabs}\n\\usepackage{longtable}/; s/\\begin\{tabular\}\{lrr\}/\\begin{longtable}{lrr}/; s/\\end\{tabular\}/\\end{longtable}/; s/(\\midrule\n)/$1\\endhead\n/' main.tex
+
+```setup
+{
+printf '\\documentclass{article}\n\\usepackage{booktabs}\n\\begin{document}\n\nLeituras do hidrômetro, dia a dia:\n\n\\begin{tabular}{lrr}\n\\toprule\nData & Consumo & Valor \\\\\n\\midrule\n'
+i=1
+while [ "$i" -le 60 ]; do
+  printf '2026-%02d-%02d & %d & %d,40 \\\\\n' $(( (i-1)/30 + 1 )) $(( (i-1)%30 + 1 )) "$((100 + i))" "$((80 + i))"
+  i=$((i+1))
+done
+printf '\\bottomrule\n\\end{tabular}\n\\end{document}\n'
+} > main.tex
+```
+
+```check
+compila
+carregou longtable.sty "a tabela que vira a página vem do longtable"
+usou_tex '\\begin\{longtable\}' "o ambiente que quebra entre páginas é o longtable"
+usou_tex '\\endhead' "falta marcar até onde vai o cabeçalho que repete em cada página"
+nao_usou_tex '\\begin\{tabular\}' "a tabela virou longtable: o tabular sai"
+[ "$(pdfinfo "$PDF" | awk '/^Pages/{print $2}')" -ge 2 ] || falha "a tabela tem que ocupar mais de uma página"
+[ "$(_pdftxt | grep -o 'Consumo' | wc -l)" -ge 2 ] || falha "o cabeçalho tem que se repetir em cada página"
+no_pdf "160"
+no_pdf "2026-01-01"
+```
