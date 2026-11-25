@@ -1454,3 +1454,284 @@ fonte "Regue de manhã cedo ou no fim da tarde," italico "a citação tem que co
 fonte "e não deixe a mangueira no chão." italico "a citação tem que continuar em itálico"
 fonte "Na primeira página do caderno da horta" reto
 ```
+
+## x3-a · Conta no meio do texto
+> etapa: 3
+> tipo: fazer
+> requer: latexmk, pdftotext, pdftohtml
+> fichas: math, textmath
+
+Conta digitada com as teclas do teclado não é conta: é texto que **parece**
+conta. O `x` da multiplicação é a letra x, e o espaço em volta do `=` é o que
+você digitou. Fórmula se escreve no **modo matemático**, e lá dentro o LaTeX
+decide a fonte e o espaçamento de cada símbolo.
+
+  A conta foi $4 \times 30 = 120$ reais.    inline: no meio da frase
+  \[ 4 \times 30 = 120 \]                   display: destacada, numa linha só
+
+Lá dentro, letra é variável: fica itálica e com espaço de multiplicação entre
+uma e outra. Por isso a unidade e a palavra ficam **fora** da fórmula — `$30
+kg$` sai como 30 vezes k vezes g, torto e em itálico.
+
+  núcleo do erro:  $120 reais$      →  120reais    (itálico, espaço de produto)
+  jeito certo:     $120$ reais      →  120 reais
+
+MISSÃO: o aviso do gás tem a conta digitada em texto puro. Deixe como no
+`objetivo.pdf`: a conta no meio da frase em modo matemático (com sinal de
+multiplicação de verdade), o total do rateio destacado numa linha sozinha, e as
+palavras fora da fórmula.
+
+> dica: a conta precisa dizer onde começa e onde acaba; e a palavra "reais" não é parte dela
+> dica: o sinal de vezes é um comando, não a letra x; a linha destacada se abre e fecha diferente da que fica no meio da frase (veja `ficha math`)
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \begin{document}
+> solucao: O gás do mês saiu por $4 \times 30 = 120$ reais, e somos 4 na casa.
+> solucao: \[ 120 \div 4 = 30 \]
+> solucao: Cada um deixa a parte na caixinha da cozinha até o dia 10.
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+O gás do mês saiu por 4 x 30 = 120 reais, e somos 4 na casa.
+
+120 / 4 = 30
+
+Cada um deixa a parte na caixinha da cozinha até o dia 10.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+O gás do mês saiu por $4 \times 30 = 120$ reais, e somos 4 na casa.
+\[ 120 \div 4 = 30 \]
+Cada um deixa a parte na caixinha da cozinha até o dia 10.
+\end{document}
+X
+```
+
+```check
+compila
+usou_tex '\\times' "o sinal de vezes é um comando; a letra x não é sinal de nada"
+no_pdf "4 × 30 = 120 reais" "a conta do meio da frase tem que sair com o sinal de vezes de verdade"
+no_pdf "120 ÷ 4 = 30" "a conta do rateio tem que sair destacada, numa linha só"
+fonte "reais" reto "o \"reais\" ficou dentro da fórmula: lá dentro a palavra vira variáveis em itálico"
+no_pdf "Cada um deixa a parte na caixinha da cozinha até o dia 10."
+```
+
+## x3-b · Frações, índices e raiz
+> etapa: 3
+> tipo: fazer
+> requer: latexmk, pdftotext
+> fichas: frac, indices, sqrt
+
+Três comandos que resolvem quase toda conta de relatório:
+
+  $\frac{1}{3}$        fração de verdade: de cima, de baixo
+  12 m$^2$             `^` sobe; `_` desce ($CO_2$, $x_i$)
+  $\sqrt{2}$           raiz, com o teto crescendo sozinho
+
+O `^` e o `_` pegam **um** caractere só: `$x^10$` sai como x¹0. Mais de um
+caractere, põe chave: `$x^{10}$`.
+
+Repare no `m$^2$`: a unidade fica no texto e só o expoente entra na fórmula.
+Dá para escrever `$12\ \mathrm{m}^2$` também, mas aí a unidade inteira entra no
+modo matemático e você precisa dizer que ela é reta.
+
+MISSÃO: a nota da horta tem fração, área e raiz digitadas com as teclas.
+Deixe como no `objetivo.pdf` — e sem mexer nos números.
+
+> dica: são três consertos: a parte que cada um rega, a área do canteiro e a medida da cerca
+> dica: a fração tem um comando com dois argumentos; a área precisa do número que sobe; veja `ficha frac`, `ficha indices` e `ficha sqrt`
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \begin{document}
+> solucao: O canteiro da horta tem 12 m$^2$ e cada morador rega $\frac{1}{3}$ dele por dia.
+> solucao: A cerca do lado comprido mede $\sqrt{2} \times 3$ m, ou seja 4,24 m.
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+O canteiro da horta tem 12 m2 e cada morador rega 1/3 dele por dia.
+A cerca do lado comprido mede raiz de 2 vezes 3 m, ou seja 4,24 m.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+O canteiro da horta tem 12 m$^2$ e cada morador rega $\frac{1}{3}$ dele por dia.
+A cerca do lado comprido mede $\sqrt{2} \times 3$ m, ou seja 4,24 m.
+\end{document}
+X
+```
+
+```check
+compila
+usou_tex '\\frac\{1\}\{3\}' "a parte de cada um é uma fração de verdade"
+usou_tex '\\sqrt\{2\}' "a raiz é um comando, não a palavra \"raiz\""
+usou_tex '\^\{?2\}?' "a área precisa do 2 em cima (expoente), não do 2 ao lado"
+fora_do_pdf "1/3" "a fração digitada com barra ainda está no PDF"
+fora_do_pdf "raiz de 2" "a raiz ainda está escrita por extenso"
+no_pdf "ou seja 4,24 m."
+```
+
+## x3-c · A fórmula numerada
+> etapa: 3
+> tipo: fazer
+> requer: latexmk, pdftotext
+> fichas: amsmath, equation
+
+Fórmula que o texto cita precisa de número — e número se escreve à mão uma vez
+só: na segunda fórmula inserida no meio, todas as citações do texto ficam
+erradas. É o mesmo problema da seção numerada à mão, com a mesma saída:
+
+  \begin{equation}\label{eq:rateio}
+  c = \frac{g}{m}
+  \end{equation}
+
+  como mostra a \eqref{eq:rateio}     → como mostra a (1)
+
+O `\label` dá um nome à fórmula, o LaTeX conta os números e o `\eqref` escreve
+o número com os parênteses no lugar da citação. O número viaja pelo `.aux`, e
+por isso só aparece certo na segunda compilação — o `compilar` da arena (que é
+o `latexmk`) roda quantas vezes precisar.
+
+O `\eqref` vem do `amsmath`, o pacote de matemática que todo preâmbulo com
+conta carrega.
+
+MISSÃO: no relatório da caixinha, a fórmula está destacada mas sem número, e o
+texto diz "a fórmula acima". Numere a fórmula e cite por referência, como no
+`objetivo.pdf`.
+
+> dica: a fórmula destacada tem um ambiente que numera sozinho; e a citação não pode conter o número escrito
+> dica: pra citar, a fórmula precisa de um nome; o comando que escreve o número com parênteses vem do amsmath (veja `ficha equation`)
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \usepackage{amsmath}
+> solucao: \begin{document}
+> solucao: A conta da caixinha é o gasto do mês dividido pelos moradores:
+> solucao: \begin{equation}\label{eq:rateio}
+> solucao: c = \frac{g}{m}
+> solucao: \end{equation}
+> solucao: Com o gás de dezembro, a \eqref{eq:rateio} deu 30 reais por morador.
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+A conta da caixinha é o gasto do mês dividido pelos moradores:
+\[ c = \frac{g}{m} \]
+Com o gás de dezembro, a fórmula acima deu 30 reais por morador.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+A conta da caixinha é o gasto do mês dividido pelos moradores:
+\begin{equation}\label{eq:rateio}
+c = \frac{g}{m}
+\end{equation}
+Com o gás de dezembro, a \eqref{eq:rateio} deu 30 reais por morador.
+\end{document}
+X
+```
+
+```check
+compila
+carregou amsmath.sty "o \\eqref vem do amsmath: falta carregar o pacote"
+usou_tex '\\begin\{equation\}' "a fórmula destacada que numera sozinha é um ambiente"
+usou_tex '\\label\{' "sem nome, não há como citar a fórmula"
+usou_tex '\\eqref\{' "o número da citação tem que vir do LaTeX, não da sua mão"
+nao_usou_tex 'fórmula acima' "a citação agora é o número da equação"
+no_pdf "a (1) deu 30 reais por morador" "a citação tem que sair como (1), o número da fórmula"
+sem_aviso "undefined references" "tem \\eqref apontando pra um \\label que não existe"
+```
+
+## x3-d · Alinhar no igual
+> etapa: 3
+> tipo: fazer
+> requer: latexmk, pdftotext
+> fichas: align, sum
+
+Conta de vários passos não são várias fórmulas soltas: é um bloco, alinhado no
+sinal de igual. O `align` do amsmath faz isso com a mesma dupla da tabela — `&`
+marca onde alinhar, `\\` troca de linha:
+
+  \begin{align*}
+  \bar{x} &= \frac{1}{4}\sum_{i=1}^{4} x_i \\
+          &= \frac{48}{4} = 12
+  \end{align*}
+
+O `\sum` é um operador grande: em display ele cresce e põe os limites em cima e
+embaixo (`_` embaixo, `^` em cima); inline os limites ficam do lado, pra caber
+na altura da linha.
+
+`align` numera cada linha; `align*` não numera nenhuma. Pra uma conta de várias
+linhas que é **uma** equação só, o jeito é `equation` com `aligned` dentro.
+
+MISSÃO: no caderno do consumo, os três passos da média estão em três fórmulas
+destacadas soltas. Junte num bloco alinhado no `=`, sem numeração, e escreva o
+primeiro passo com o somatório — como no `objetivo.pdf`.
+
+> dica: no bloco, o que repete (o lado esquerdo) aparece só na primeira linha; o resto se alinha nele
+> dica: o `&` diz onde alinhar e o `\\` acaba a linha; a versão que não numera tem asterisco (veja `ficha align`)
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \usepackage{amsmath}
+> solucao: \begin{document}
+> solucao: A média do consumo de água dos quatro meses:
+> solucao: \begin{align*}
+> solucao: \bar{x} &= \frac{1}{4}\sum_{i=1}^{4} x_i \\
+> solucao:         &= \frac{12 + 15 + 9 + 12}{4} \\
+> solucao:         &= 12
+> solucao: \end{align*}
+> solucao: Doze mil litros por mês é o limite da caixa de água.
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+A média do consumo de água dos quatro meses:
+\[ \bar{x} = (12 + 15 + 9 + 12) / 4 \]
+\[ \bar{x} = 48 / 4 \]
+\[ \bar{x} = 12 \]
+Doze mil litros por mês é o limite da caixa de água.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+A média do consumo de água dos quatro meses:
+\begin{align*}
+\bar{x} &= \frac{1}{4}\sum_{i=1}^{4} x_i \\
+        &= \frac{12 + 15 + 9 + 12}{4} \\
+        &= 12
+\end{align*}
+Doze mil litros por mês é o limite da caixa de água.
+\end{document}
+X
+```
+
+```check
+compila
+carregou amsmath.sty "o align vem do amsmath: falta carregar o pacote"
+usou_tex '\\begin\{align\*\}' "o bloco alinhado que não numera é o align*"
+nao_usou_tex '\\\[' "as três fórmulas soltas saem: agora é um bloco só"
+[ "$(_tex | grep -o '&' | wc -l)" -ge 3 ] || falha "cada linha do bloco precisa do & dizendo onde alinhar"
+usou_tex '\\sum' "o primeiro passo é a soma dos quatro meses: use o somatório"
+usou_tex '_\{?i ?= ?1\}?' "o somatório precisa dos limites (de i=1 até 4)"
+fora_do_pdf "(1)" "o align* não numera: o bloco sai sem número"
+no_pdf "Doze mil litros por mês é o limite da caixa de água."
+```
