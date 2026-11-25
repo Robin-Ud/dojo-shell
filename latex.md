@@ -1735,3 +1735,414 @@ usou_tex '_\{?i ?= ?1\}?' "o somatório precisa dos limites (de i=1 até 4)"
 fora_do_pdf "(1)" "o align* não numera: o bloco sai sem número"
 no_pdf "Doze mil litros por mês é o limite da caixa de água."
 ```
+
+## x3-erro · 300 · A área que não compila
+> etapa: 3
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+O aviso do mural não compila. O `compilar` mostra a linha e o erro; o expoente
+da área tem que continuar no PDF, e o resto do texto fica como está.
+
+> tags: math
+> dica: o erro aponta um caractere que só existe num lugar do LaTeX; fora de lá, ele não significa nada
+> dica: veja `ficha indices`: o que sobe só sobe dentro da fórmula, e a unidade fica fora dela
+> solucao: sed -i 's|m\^2|m$^2$|' main.tex
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+O mural da entrada tem 2 m^2 de área útil, e cada cartaz ocupa 1/8 dela.
+Quem quiser espaço avisa no grupo até quarta.
+\end{document}
+X
+```
+
+```check
+compila
+usou_tex '\$\^' "o expoente tem que continuar lá, agora em modo matemático"
+no_pdf "de área útil, e cada cartaz ocupa 1/8 dela."
+no_pdf "Quem quiser espaço avisa no grupo até quarta."
+```
+
+## x3-unidade · 400 · Quilo em itálico
+> etapa: 3
+> tipo: arrumar
+> requer: latexmk, pdftotext, pdftohtml
+
+A lista da compra compila, mas no PDF as unidades saíram inclinadas e coladas
+no número. Elas entraram no lugar errado: lá dentro, letra é variável. Deixe
+como no `objetivo.pdf`, sem mudar número nem unidade.
+
+> tags: math
+> dica: compare o "kg" do seu PDF com o do objetivo: a diferença é de onde ele está, não de qual comando falta
+> dica: veja `ficha textmath`: o que o modo matemático faz com uma palavra, e onde a unidade devia ficar
+> solucao: sed -i 's|\$5 kg\$|$5$ kg|; s|\$12 L\$|$12$ L|' main.tex
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+A compra do mês rendeu 5 sacos de arroz de $5 kg$ cada e $12 L$ de leite.
+O rateio sai no sábado, na caixinha da cozinha.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+A compra do mês rendeu 5 sacos de arroz de $5$ kg cada e $12$ L de leite.
+O rateio sai no sábado, na caixinha da cozinha.
+\end{document}
+X
+```
+
+```check
+compila
+fonte "kg" reto "o kg continua dentro da fórmula: é por isso que ele sai inclinado"
+no_pdf "de 5 kg cada e 12 L de leite" "número e unidade têm que sair separados, como no objetivo"
+no_pdf "O rateio sai no sábado, na caixinha da cozinha."
+```
+
+## x3-barra · 450 · Barra não é fração
+> etapa: 3
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+A média das duas contas de luz está numa fórmula destacada, mas montada com
+barra e parêntese, como se fosse calculadora. Faça a fração de verdade, como no
+`objetivo.pdf`: com a fração, o parêntese não precisa mais existir.
+
+> tags: math
+> dica: o que o parêntese está segurando é o de cima da fração
+> dica: veja `ficha frac`: um comando, dois argumentos — o de cima e o de baixo
+> solucao: sed -i 's|(112 + 98) / 2|\\frac{112 + 98}{2}|' main.tex
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+A média das duas contas de luz do bimestre ficou assim:
+\[ (112 + 98) / 2 = 105 \]
+O valor entra no rateio de dezembro.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+A média das duas contas de luz do bimestre ficou assim:
+\[ \frac{112 + 98}{2} = 105 \]
+O valor entra no rateio de dezembro.
+\end{document}
+X
+```
+
+```check
+compila
+usou_tex '\\frac\{' "a fração tem um comando próprio"
+nao_usou_tex '/ ?2' "a barra digitada ainda está lá"
+nao_usou_tex '\(112' "com a fração, o parêntese não precisa mais existir"
+no_pdf "O valor entra no rateio de dezembro."
+```
+
+## x3-expoente · 500 · O que sobe e o que desce
+> etapa: 3
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+A ficha da estufa compila, mas tudo que era pra subir ou descer está na linha:
+a área, o índice do gás e a potência do erro da balança. Deixe como no
+`objetivo.pdf`. Repare no expoente negativo: ele tem dois caracteres.
+
+> tags: math
+> dica: três consertos e um detalhe: um número sobe, um desce, e o terceiro sobe junto com o sinal
+> dica: veja `ficha indices`: `^` e `_` pegam um caractere só; mais de um pede chave
+> solucao: sed -i 's|24 m2|24 m$^2$|; s|CO2|CO$_2$|; s|1 x 10-3|$1 \\times 10^{-3}$|' main.tex
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+A estufa da faculdade tem 24 m2 cobertos, o sensor de CO2 fica no meio dela
+e a balança da bancada tem erro de 1 x 10-3 g.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+A estufa da faculdade tem 24 m$^2$ cobertos, o sensor de CO$_2$ fica no meio dela
+e a balança da bancada tem erro de $1 \times 10^{-3}$ g.
+\end{document}
+X
+```
+
+```check
+compila
+usou_tex '\^\{?2\}?' "a área tem o 2 em cima"
+usou_tex '_\{?2\}?' "no CO2 o 2 desce"
+usou_tex '\^\{-3\}' "o expoente -3 tem dois caracteres: sem chave, só o sinal sobe"
+usou_tex '\\times' "o x entre 1 e 10 é sinal de vezes, não a letra x"
+no_pdf "fica no meio dela e a balança da bancada tem erro de"
+```
+
+## x3-display · 550 · Tira a fórmula do parágrafo
+> etapa: 3
+> tipo: fazer
+> requer: latexmk, pdftotext
+
+No relatório da oficina, a fórmula do consumo por pessoa está presa no meio da
+frase, com barra no lugar da fração. O revisor pediu ela destacada, numa linha
+sozinha, com fração de verdade — e **sem `$$`**, que é TeX velho: no LaTeX a
+fórmula destacada abre e fecha de outro jeito. A frase do "onde" continua igual,
+com as letras em modo matemático.
+
+> tags: math
+> dica: a frase se corta em duas: o que vem antes da fórmula e o "onde" que explica as letras
+> dica: veja `ficha math`: o par que destaca a fórmula é o do LaTeX, não o do TeX antigo
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \begin{document}
+> solucao: No relatório da oficina, o consumo por pessoa entra como
+> solucao: \[ c = \frac{g}{p} \]
+> solucao: onde $g$ é o gasto do mês e $p$ é o número de moradores.
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\begin{document}
+No relatório da oficina, o consumo por pessoa entra como $c = g / p$, onde $g$
+é o gasto do mês e $p$ é o número de moradores.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\begin{document}
+No relatório da oficina, o consumo por pessoa entra como
+\[ c = \frac{g}{p} \]
+onde $g$ é o gasto do mês e $p$ é o número de moradores.
+\end{document}
+X
+```
+
+```check
+compila
+usou_tex '\\\[' "a fórmula destacada abre e fecha diferente da que fica no meio da frase"
+nao_usou_tex '\$\$' "o \$\$ é TeX velho: no LaTeX a destacada é \\[ … \\]"
+usou_tex '\\frac\{g\}\{p\}' "a divisão virou fração de verdade"
+nao_usou_tex 'c ?= ?g ?/ ?p' "a fórmula ainda está presa no meio da frase"
+no_pdf "onde g é o gasto do mês e p é o número de moradores."
+```
+
+## x3-dolar2 · 650 · Hábito de TeX velho
+> etapa: 3
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+O texto da monitoria veio de um arquivo antigo e as duas fórmulas destacadas
+estão entre `$$`. Isso é TeX puro: compila calado (nem o amsmath reclama), mas
+o espaço acima e abaixo da fórmula deixa de obedecer a classe do documento.
+Troque pelo jeito do LaTeX, sem mudar as fórmulas nem o texto.
+
+> tags: math
+> dica: não é o conteúdo da fórmula que muda, é só o que abre e o que fecha cada uma
+> dica: veja o `cuidado` da `ficha math`: o par do LaTeX tem duas marcas diferentes, uma pra abrir e outra pra fechar
+> solucao: perl -0pi -e 's/\$\$(.*?)\$\$/\\[$1\\]/gs' main.tex
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+Na monitoria, a conversão de unidade saiu assim:
+$$ 1 \text{ ha} = 10^4 \text{ m}^2 $$
+E a regra de três do adubo:
+$$ \frac{x}{250} = \frac{3}{10} $$
+Quem faltou pega a lista na segunda.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+Na monitoria, a conversão de unidade saiu assim:
+\[ 1 \text{ ha} = 10^4 \text{ m}^2 \]
+E a regra de três do adubo:
+\[ \frac{x}{250} = \frac{3}{10} \]
+Quem faltou pega a lista na segunda.
+\end{document}
+X
+```
+
+```check
+compila
+nao_usou_tex '\$\$' "ainda tem \$\$ no arquivo"
+[ "$(_tex | grep -o '\\\[' | wc -l)" = 2 ] || falha "as duas fórmulas destacadas abrem com \\["
+[ "$(_tex | grep -o '\\\]' | wc -l)" = 2 ] || falha "cada fórmula destacada fecha com \\]"
+usou_tex '\\frac\{x\}\{250\}' "as fórmulas não mudam: só o que abre e fecha"
+no_pdf "Quem faltou pega a lista na segunda."
+```
+
+## x3-numero · 700 · A equação 2 virou a 3
+> etapa: 3
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+Entrou uma fórmula nova no meio do relatório e os números escritos à mão no
+texto passaram a apontar pra fórmula errada: onde está "equação 1" era pra ser
+a segunda, e onde está "equação 2" era pra ser a terceira. Conserte de um jeito
+que não aconteça de novo — o número no PDF tem que vir com parênteses, como o
+LaTeX escreve.
+
+> tags: math, referencia
+> dica: o texto não pode saber o número: ele tem que pedir o número de uma fórmula com nome
+> dica: veja `ficha equation`: um comando dá o nome, outro escreve o número com os parênteses
+> solucao: grep -n 'equação\|begin{equation}' main.tex
+> solucao: perl -0pi -e 's/\\begin\{equation\}\ns = /\\begin{equation}\\label{eq:sacas}\ns = /; s/\\begin\{equation\}\nr = /\\begin{equation}\\label{eq:renda}\nr = /' main.tex
+> solucao: sed -i 's|equação 1|\\eqref{eq:sacas}|; s|equação 2|\\eqref{eq:renda}|' main.tex
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+A produtividade do lote entra como
+\begin{equation}
+p = \frac{c}{a}
+\end{equation}
+Depois da revisão entrou a conversão em sacas:
+\begin{equation}
+s = \frac{c}{60}
+\end{equation}
+E o que sobra depois do desconto:
+\begin{equation}
+r = p \times 0,9
+\end{equation}
+A equação 1 é a que o resumo usa, e a equação 2 entra na discussão.
+\end{document}
+X
+```
+
+```check
+compila
+usou_tex '\\label\{' "sem nome, não há como citar a fórmula"
+usou_tex '\\eqref\{' "o número da citação tem que vir do LaTeX"
+nao_usou_tex 'equação [0-9]' "o número escrito à mão é o problema: ele não se corrige, se tira"
+no_pdf "A (2) é a que o resumo usa, e a (3) entra na discussão."
+sem_aviso "undefined references" "tem citação apontando pra um nome que não existe"
+```
+
+## x3-align · 750 · Alinhado com espaço
+> etapa: 3
+> tipo: arrumar
+> requer: latexmk, pdftotext
+
+Os três passos da variância estão em três fórmulas destacadas soltas, com
+`\quad` empurrando o `=` pra tentar alinhar — e sem número nenhum. É **uma**
+equação de três linhas: junte num bloco alinhado no `=`, com um número só, que
+o texto já cita como (1).
+
+> tags: math
+> dica: o alinhamento não se faz com espaço: existe um ambiente que alinha por coluna, como a tabela faz
+> dica: um número pro bloco todo = o ambiente que numera por fora, e o que alinha por dentro; veja `ficha align`
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \usepackage{amsmath}
+> solucao: \begin{document}
+> solucao: A variância das quatro contas de água:
+> solucao: \begin{equation}
+> solucao: \begin{aligned}
+> solucao: s^2 &= \frac{\sum (x_i - \bar{x})^2}{n - 1} \\
+> solucao:     &= \frac{37,5}{3} \\
+> solucao:     &= 12,5
+> solucao: \end{aligned}
+> solucao: \end{equation}
+> solucao: O resultado (1) entra na tabela do relatório.
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+A variância das quatro contas de água:
+\[ s^2 = \frac{\sum (x_i - \bar{x})^2}{n - 1} \]
+\[ \quad\quad = \frac{37,5}{3} \]
+\[ \quad\quad = 12,5 \]
+O resultado (1) entra na tabela do relatório.
+\end{document}
+X
+```
+
+```check
+compila
+carregou amsmath.sty "o bloco alinhado vem do amsmath"
+usou_tex '\\begin\{equation\}' "o bloco todo é uma equação só: é ela que leva o número"
+usou_tex '\\begin\{aligned\}' "quem alinha por dentro, sem numerar cada linha, é o aligned"
+nao_usou_tex '\\quad' "alinhamento não se faz empurrando com espaço"
+[ "$(_tex | grep -o '&' | wc -l)" -ge 3 ] || falha "cada linha do bloco se alinha no = com o &"
+nao_usou_tex '\\\[' "as três fórmulas soltas saem: agora é um bloco só"
+no_pdf "O resultado (1) entra na tabela do relatório."
+[ "$(_pdftxt | grep -o '(1)' | wc -l)" = 2 ] || falha "a conta tem que sair com um número só, o (1) — e o texto já cita (1)"
+```
+
+## x3-soma · 850 · A média por extenso
+> etapa: 3
+> tipo: fazer
+> requer: latexmk, pdftotext
+
+No plano de ensino, a média final está escrita por extenso: "a soma das notas
+das quatro provas dividida por quatro". Troque pela fórmula de verdade,
+destacada e numerada, com somatório de $i = 1$ até 4 — e faça o texto citar o
+número dela em vez de repetir a conta. A frase por extenso sai.
+
+> tags: math
+> dica: o somatório é um operador com dois limites: um embaixo, onde a conta começa, e um em cima, onde ela acaba
+> dica: a fórmula precisa de nome pra ser citada; veja `ficha sum` e `ficha equation`
+> solucao: cat > main.tex <<'EOF'
+> solucao: \documentclass{article}
+> solucao: \usepackage{amsmath}
+> solucao: \begin{document}
+> solucao: A média final da disciplina é
+> solucao: \begin{equation}\label{eq:media}
+> solucao: \bar{n} = \frac{1}{4}\sum_{i=1}^{4} n_i
+> solucao: \end{equation}
+> solucao: Com 7, 8, 6 e 9 nas provas, a \eqref{eq:media} deu 7,5 de média.
+> solucao: \end{document}
+> solucao: EOF
+
+```setup
+arq main.tex <<'X'
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+A média final da disciplina é a soma das notas das quatro provas dividida
+por quatro.
+Com 7, 8, 6 e 9 nas provas, a soma das notas dividida por quatro deu 7,5 de média.
+\end{document}
+X
+alvo <<'X'
+\documentclass{article}
+\usepackage{amsmath}
+\begin{document}
+A média final da disciplina é
+\begin{equation}\label{eq:media}
+\bar{n} = \frac{1}{4}\sum_{i=1}^{4} n_i
+\end{equation}
+Com 7, 8, 6 e 9 nas provas, a \eqref{eq:media} deu 7,5 de média.
+\end{document}
+X
+```
+
+```check
+compila
+usou_tex '\\sum' "a soma dos quatro é um somatório"
+usou_tex '_\{?i ?= ?1\}?' "falta o limite de baixo: onde a soma começa"
+usou_tex '\^\{?4\}?' "falta o limite de cima: onde a soma acaba"
+usou_tex '\\begin\{equation\}' "a fórmula tem que ser destacada e numerada"
+usou_tex '\\eqref\{' "o texto cita o número da fórmula, não a conta por extenso"
+fora_do_pdf "soma das notas das quatro provas dividida" "a frase por extenso sai: quem diz isso agora é a fórmula"
+no_pdf "a (1) deu 7,5 de média"
+```
