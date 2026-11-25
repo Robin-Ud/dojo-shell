@@ -324,3 +324,239 @@ numa linha do texto.
   exemplo   relatório de aula prática: \title{Relatório 3: curva de retenção de água}
             \author{Nome do aluno} \date{} (sem data); o TCC com capa ABNT vem do abntex2
   cuidado   trabalho com capa ABNT não usa o \maketitle: a capa e a folha de rosto vêm do abntex2 (etapa 7)
+
+## math · 1978
+> etapa: 3
+> resumo: o modo matemático: $…$ no meio da frase, \[…\] destacado; lá dentro é outra língua
+> papel: uso
+
+O TeX nasceu pra compor fórmula: Knuth escreveu o programa porque a matemática
+do livro dele saiu feia. Dentro de uma fórmula o TeX muda tudo — fonte itálica
+pra variável, espaçamento calculado pelo sentido de cada símbolo, `-` virando
+sinal de menos de verdade — e por isso você precisa dizer onde a fórmula começa
+e onde acaba.
+
+  A área é $a \times b$ metros.        inline: no meio da frase
+  \[ a \times b = 24 \]                display: destacada, sozinha, centralizada
+
+A diferença não é só visual: no display o somatório põe os limites em cima e
+embaixo, a fração sai em tamanho cheio e o LaTeX pode numerar. No inline tudo é
+achatado pra caber na altura da linha.
+
+Lá dentro o espaço que você digita **não vale nada**: `$a+b$` e `$a  +  b$` saem
+iguais. E palavra em modo matemático é tratada como variáveis multiplicadas:
+`$30 kg$` sai em itálico, com espaço de multiplicação (veja `ficha textmath`).
+
+  núcleo    `$…$` e `$$…$$` são do TeX; `\(…\)` e `\[…\]` são a forma do LaTeX
+  olhe      o erro mais comum é `Missing $ inserted`: um `$` que abriu e não fechou
+  exemplo   no TCC: "o coeficiente de variação ficou em $8{,}4\%$" inline, e a fórmula
+            do modelo em display, numerada, pra poder ser citada no texto
+  cuidado   `$$…$$` é TeX puro: no LaTeX ele bagunça o espaçamento antes e depois
+            (e o amsmath reclama). Use `\[…\]`
+
+## indices · 1978
+> etapa: 3
+> resumo: `^` sobe, `_` desce; mais de um caractere pede chave: `x^{10}`, `CO_2`
+> papel: uso
+
+Duas teclas, desde o TeX original: `^` põe o que vem depois em cima, `_` põe
+embaixo. A pegadinha é que elas pegam **um** caractere só, então o resto escapa.
+
+  $x^2$        x²            $x^{10}$     x¹⁰   (sem a chave sai x¹0)
+  $x_i$        xᵢ            $CO_2$       CO₂
+  $x_i^2$      xᵢ²           os dois na mesma letra, em qualquer ordem
+
+Só valem em modo matemático: `x^2` no texto corrido dá
+`Missing $ inserted`. E "m2" digitado no texto não é expoente nenhum — sai
+mesmo, dois ao lado do m.
+
+Regra de bolso: se o que sobe ou desce tem mais de um caractere, põe chave.
+Na dúvida, põe chave sempre — `$x^{2}$` é igual a `$x^2$`.
+
+  núcleo    `^` e `_` são do TeX; a chave `{}` é o jeito de agrupar em qualquer lugar do LaTeX
+  olhe      `Double superscript` no log = dois `^` seguidos na mesma base (`x^2^3`): falta chave
+  exemplo   no relatório: "kg ha$^{-1}$" em vez de "kg/ha", e `$R^2 = 0{,}87$` na
+            discussão da regressão
+  cuidado   `^` fora da fórmula é erro, e `_` fora dela também: em nome de arquivo
+            no texto (`dados_brutos`) o `_` precisa de `\_`
+
+## frac · 1984
+> etapa: 3
+> resumo: `\frac{de cima}{de baixo}`: fração de verdade, com a barra no lugar
+> papel: uso
+
+No TeX puro a fração se escrevia `{a \over b}` — primeiro o numerador, depois o
+comando, depois o denominador. O LaTeX trocou por um comando que recebe os dois
+como argumento, na ordem de leitura.
+
+  $\frac{1}{3}$ do aluguel        de cima, de baixo
+  \[ \frac{a+b}{2} = 7 \]         em display, tamanho cheio
+  $\frac{\frac{1}{2}}{3}$         fração dentro de fração (ilegível, mas vale)
+
+Inline a fração encolhe pra caber na linha, e com duas ou três viradas de
+tamanho fica difícil de ler. Pra isso o amsmath tem `\dfrac`, que força o
+tamanho de display mesmo no meio da frase.
+
+Fração simples de número redondo muitas vezes fica melhor como `1/3` no texto
+corrido — a fração montada é pra expressão, não pra "um terço".
+
+  núcleo    `\frac` vem com o LaTeX; `\over` ainda funciona, é TeX de baixo nível
+  pacote    `\dfrac` e `\tfrac` (tamanho de display / de texto) vêm do amsmath
+  exemplo   no TCC: $\bar{x} = \frac{\sum x_i}{n}$ na definição da média, e `1/3`
+            no texto quando é só uma proporção falada
+  cuidado   `\frac` inline sai minúsculo, e duas aninhadas ninguém lê: em fórmula
+            que importa, use display
+
+## sqrt · 1978
+> etapa: 3
+> resumo: `\sqrt{x}`: a raiz com o teto que cresce sozinho; `\sqrt[3]{x}` muda o índice
+> papel: uso
+
+O radical é o exemplo clássico do que o TeX faz por você: a barra de cima
+cresce e se levanta conforme o que está dentro, sem você medir nada.
+
+  $\sqrt{2}$              √2
+  $\sqrt{x^2 + y^2}$      o teto cobre a expressão inteira
+  $\sqrt[3]{8}$           raiz cúbica: o índice vai no argumento opcional
+  $\sqrt{}$ vs $x^{1/2}$  em artigo de estatística o expoente fracionário é comum
+
+O que está dentro das chaves é o que fica debaixo do teto: `$\sqrt{2}x$` é
+"raiz de dois, vezes x", e `$\sqrt{2x}$` é "raiz de 2x". A chave é a conta.
+
+  núcleo    `\sqrt` é do TeX; o argumento opcional `[n]` é jeito do LaTeX
+  exemplo   no relatório: o desvio padrão como $s = \sqrt{s^2}$, deixando claro
+            que é a raiz da variância
+  cuidado   o teto não se estica por fórmula quebrada em duas linhas: raiz enorme
+            no meio de uma linha estreita fica péssima — prefira display
+
+## amsmath · 1995
+> etapa: 3
+> resumo: o pacote de matemática da Sociedade Americana de Matemática; na prática, sempre carregado
+> papel: base
+
+A American Mathematical Society tinha o próprio sistema de macros (o AMS-TeX,
+dos anos 80, do Michael Spivak) pra compor os artigos das revistas dela. Quando
+o LaTeX2e saiu, em 1994, a AMS portou aquilo pro novo formato: nasceu o
+`amsmath`, lançado em 1995.
+
+Ele não é uma linguagem nova: é o conjunto de ambientes e comandos que o LaTeX
+cru não tem, e que qualquer texto com fórmula acaba pedindo.
+
+  \usepackage{amsmath}      a linha que você vai escrever em todo preâmbulo
+
+O que ele traz, e que a trilha usa: `align` (várias equações alinhadas),
+`\eqref` (a referência com os parênteses), `\text` (palavra dentro da fórmula),
+`\dfrac`, `cases` (função por partes), `\DeclareMathOperator`, e a arrumação do
+espaçamento ao redor das fórmulas destacadas.
+
+  pacote    `\usepackage{amsmath}`; vem junto o `amstext`, o `amsbsy` e o `amsopn`
+  olhe      `carregou amsmath.sty` no .fls é a prova de que ele entrou mesmo
+  exemplo   todo preâmbulo de TCC ou artigo com conta começa com amsmath (e, pra
+            símbolo, `amssymb`): é a primeira linha depois da classe
+  cuidado   o amsmath avisa no log quando você usa `$$` ou `eqnarray` e não melhora
+            o que já está torto: ele dá ferramenta, não corrige o jeito
+
+## equation · 1984
+> etapa: 3
+> resumo: a fórmula destacada e numerada; `\label` + `\eqref` pra citar sem escrever o número
+> papel: uso
+
+Numerar fórmula à mão é a mesma armadilha de numerar seção à mão: inseriu uma
+no meio, todas as citações do texto ficaram erradas. O LaTeX numera e você
+aponta por **nome**.
+
+  \begin{equation}\label{eq:media}
+  \bar{x} = \frac{1}{n}\sum_{i=1}^{n} x_i
+  \end{equation}
+
+  como mostra a \eqref{eq:media}      → como mostra a (1)
+  como mostra a Eq.~\ref{eq:media}    → como mostra a Eq. 1  (sem os parênteses)
+
+`equation*` (do amsmath) destaca sem numerar — igual ao `\[…\]`. E a numeração
+só acerta na **segunda** compilação: o número viaja pelo `.aux`. O `latexmk`
+cuida disso compilando quantas vezes for preciso.
+
+  núcleo    `equation` e `\label`/`\ref` vêm com o LaTeX
+  pacote    `\eqref` e `equation*` vêm do amsmath
+  olhe      `LaTeX Warning: There were undefined references` = `\label` que não existe,
+            ou nome escrito diferente nos dois lugares
+  exemplo   no TCC: toda fórmula que o texto cita vira `equation` com `\label{eq:...}`;
+            a que só aparece de passagem fica em `\[…\]`
+  cuidado   fórmula numerada que ninguém cita é número à toa; e `\label` sem prefixo
+            (`eq:`, `fig:`, `tab:`) vira sopa quando o texto cresce
+
+## align · 1995
+> etapa: 3
+> resumo: várias equações alinhadas no `=` (ou onde você quiser): `&` marca a coluna, `\\` troca de linha
+> papel: uso
+
+Passo a passo de conta, uma linha embaixo da outra, alinhado no sinal de igual.
+O `&` diz onde alinhar e o `\\` separa as linhas — a mesma dupla da tabela.
+
+  \begin{align}
+  s^2 &= \frac{\sum (x_i - \bar{x})^2}{n-1} \\
+      &= \frac{12{,}5}{4} = 3{,}125
+  \end{align}
+
+Cada linha ganha seu número. `align*` não numera nenhuma, e `\notag` numa linha
+específica tira o número só dela. Pra uma conta de várias linhas que é **uma**
+equação só, o jeito certo é `equation` + `aligned` dentro: um número para o
+bloco todo.
+
+  pacote    amsmath (`align`, `align*`, `aligned`, `\notag`)
+  olhe      sem `&` em alguma linha, ela sai colada à esquerda: o alinhamento é por coluna
+  exemplo   na dissertação: a dedução do modelo em `align`, com número em cada
+            passo que a banca pode querer citar
+  cuidado   o `eqnarray` faz parecido e está aposentado há décadas (espaçamento
+            errado em volta do `=` e número atropelando a fórmula): use `align`
+
+## sum · 1978
+> etapa: 3
+> resumo: `\sum_{i=1}^{n}`: operador grande; em display os limites sobem e descem, inline ficam do lado
+> papel: uso
+
+O somatório não é um `Σ` digitado: é um operador que o TeX monta junto com os
+limites, e o tamanho do símbolo e o lugar dos limites mudam com o modo.
+
+  \[ \sum_{i=1}^{n} x_i \]    display: Σ grande, i=1 embaixo, n em cima
+  $\sum_{i=1}^{n} x_i$        inline: Σ menor, limites do lado, pra caber na linha
+  \[ \int_0^1 f(x)\,dx \]     a integral é o mesmo mecanismo, e é o contrário:
+                              limites do lado mesmo em display
+
+`\limits` e `\nolimits` forçam um ou outro (`$\sum\limits_{i=1}^{n}$` empilha
+mesmo inline). O `\,` antes do `dx` é o espaço fino que a convenção pede.
+
+  núcleo    `\sum`, `\prod`, `\int`, `\lim` e os limites por `_`/`^` são do TeX
+  olhe      somatório inline empurrando as linhas vizinhas = era pra estar em display
+  exemplo   no TCC: a soma de quadrados em display dentro de `equation`, e no texto
+            corrido só a referência a ela
+  cuidado   `\sum` com limite comprido inline aperta a entrelinha e fica ilegível:
+            fórmula com operador grande pede display
+
+## textmath · 1995
+> etapa: 3
+> resumo: `\text{}` (e `\mathrm{}`) pra palavra e unidade dentro da fórmula, que senão viram variáveis
+> papel: uso
+
+Em modo matemático cada letra é uma **variável**: itálica e com espaço de
+multiplicação entre elas. Então `$30 kg$` não é "30 kg", é 30 vezes k vezes g —
+e sai com a cara disso.
+
+  $30 kg$                  30kg, em itálico, espaçado errado
+  $30\ \text{kg}$          30 kg, com o "kg" reto, como texto
+  $v_\text{max}$           índice que é palavra, não produto de variáveis
+  $\mathrm{e}^{-kt}$       a constante e reta, como manda a norma
+
+`\text` (do amsmath) põe o pedaço de volta no modo texto: fonte do corpo,
+espaço normal, acento funcionando. `\mathrm` só troca a fonte pra reta e
+continua em modo matemático — serve pra símbolo, não pra frase.
+
+Pra unidade de verdade existe coisa melhor: o `siunitx`, que cuida do espaço,
+do expoente e do separador decimal (etapa 4).
+
+  pacote    `\text` vem do amstext, que o amsmath carrega; `\mathrm` é do LaTeX
+  olhe      unidade em itálico no PDF é o sintoma: ela ficou em modo matemático nu
+  exemplo   no relatório: $\qty{30}{kg\,ha^{-1}}$ com siunitx, ou $30\ \text{kg}$
+            quando é uma menção solta
+  cuidado   não enfie frase inteira em `\text` dentro de uma fórmula destacada: o
+            TeX não quebra linha lá dentro e o texto estoura a margem
