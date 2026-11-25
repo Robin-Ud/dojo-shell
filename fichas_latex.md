@@ -560,3 +560,225 @@ do expoente e do separador decimal (etapa 4).
             quando é uma menção solta
   cuidado   não enfie frase inteira em `\text` dentro de uma fórmula destacada: o
             TeX não quebra linha lá dentro e o texto estoura a margem
+
+## tabular · 1984
+> etapa: 4
+> resumo: o ambiente da tabela: o preâmbulo diz quantas colunas e o alinhamento de cada uma
+> papel: uso
+
+Tabela no LaTeX não se desenha: se declara. A primeira coisa é o **preâmbulo de
+colunas** — uma letra por coluna, dizendo o alinhamento. Depois, cada célula
+separada por `&` e cada linha terminada em `\\`.
+
+  \begin{tabular}{lrr}        l = esquerda, r = direita, c = centro
+  Mês & Consumo & Valor \\
+  Janeiro & 12 & 112,50 \\
+  \end{tabular}
+
+Texto vai em `l`, número vai em `r` (assim a unidade e a casa decimal ficam
+embaixo uma da outra). Centro é pro cabeçalho curto, raramente pro dado.
+
+O LaTeX mede cada coluna pela célula mais larga e monta tudo com a mesma régua.
+Não existe "arrastar a borda": se a tabela estourou a margem, o conserto é no
+tipo da coluna (`ficha pcolumn`) ou no conteúdo.
+
+  núcleo    `tabular` vem com o LaTeX; `&` e `\\` são do TeX e aparecem também no align
+  olhe      `Extra alignment tab` = tem mais `&` na linha do que colunas no preâmbulo
+  exemplo   no relatório: a tabela de resultados é `tabular` com `{lrr}` — rótulo à
+            esquerda, média e desvio à direita
+  cuidado   `tabular` não flutua nem leva legenda sozinho: pra ter "Tabela 1 — …" e
+            posição na página ele vai dentro de um `table` (etapa 5)
+
+## hline · 1984
+> etapa: 4
+> resumo: `\hline` e o `|` do preâmbulo: as grades do LaTeX cru, que a tipografia de tabela abandonou
+> papel: base
+
+O LaTeX cru desenha grade: `|` no preâmbulo faz linha vertical, `\hline` faz
+horizontal. É o que todo mundo escreve na primeira tabela da vida, porque é o
+que a planilha mostra na tela.
+
+  \begin{tabular}{|l|r|}
+  \hline
+  Mês & Valor \\ \hline
+  Janeiro & 112 \\ \hline
+  \end{tabular}
+
+O problema é que fica apertado e sujo: as linhas se encostam no texto, a
+vertical corta o branco que separa as colunas e nada tem espaço pra respirar.
+Os manuais de tabela científica (e as revistas) pedem o contrário: nenhuma
+linha vertical, três horizontais, e espaço em volta — é o que o `booktabs` faz.
+
+  núcleo    `\hline`, `|` e `\cline{2-3}` vêm com o LaTeX
+  olhe      tabela com grade inteira é a marca de "primeira tabela": o olho cansa antes do dado
+  exemplo   quase nunca; sobrevive em formulário e em tabela de aula onde a grade é
+            o próprio conteúdo (uma malha pra preencher à mão)
+  cuidado   não misture `\hline` com as linhas do booktabs: o espaçamento briga e
+            sai grosso e torto
+
+## booktabs · 1995
+> etapa: 4
+> resumo: três linhas horizontais e nenhuma vertical: o pacote que faz tabela de revista
+> papel: uso
+
+O Simon Fear empacotou no `booktabs`, em meados dos anos 90, as regras que os
+manuais de tipografia já pediam pra tabela: linha vertical nenhuma, três
+horizontais — uma em cima, uma embaixo do cabeçalho, uma no fim —, de
+espessuras diferentes e com espaço calculado em volta.
+
+  \begin{tabular}{lrr}
+  \toprule
+  Mês & Consumo & Valor \\
+  \midrule
+  Janeiro & 12 & 112,50 \\
+  \bottomrule
+  \end{tabular}
+
+`\cmidrule(lr){2-3}` faz a linha curta, debaixo de um cabeçalho de grupo (veja
+`ficha multicolumn`). E é tudo: o pacote tem quatro comandos e uma opinião.
+
+  pacote    `\usepackage{booktabs}`: `\toprule`, `\midrule`, `\bottomrule`, `\cmidrule`
+  olhe      `carregou booktabs.sty` no .fls prova que o pacote entrou
+  exemplo   toda tabela de TCC e de artigo: as revistas que aceitam LaTeX pedem
+            exatamente esse desenho, e o modelo da ABNT também
+  cuidado   os comandos dele substituem o `\hline`, não convivem com ele; e `|` no
+            preâmbulo continua desenhando vertical mesmo com booktabs carregado
+
+## multicolumn · 1984
+> etapa: 4
+> resumo: `\multicolumn{2}{c}{Chuva}`: uma célula que vale por várias, pra cabeçalho de grupo
+> papel: uso
+
+Quando duas colunas são duas medidas da mesma coisa, o cabeçalho tem dois
+andares: o nome do grupo em cima, abrangendo as duas, e o nome de cada medida
+embaixo.
+
+  & \multicolumn{2}{c}{Chuva} \\      quantas colunas, alinhamento, conteúdo
+  \cmidrule(lr){2-3}                  a linha curta só debaixo do grupo
+  Mês & mm & dias \\
+
+O `\multicolumn` também serve pra fugir do alinhamento da coluna numa célula
+só — é assim que se põe um cabeçalho de texto centralizado numa coluna de
+número (e é obrigatório em coluna `S` do siunitx, que senão tenta ler o
+cabeçalho como número).
+
+  núcleo    `\multicolumn` vem com o LaTeX; `\cmidrule` é do booktabs
+  olhe      a conta tem que fechar: as células da linha mais o que o multicolumn
+            engole = o número de colunas do preâmbulo
+  exemplo   na tabela de resultados: "Produtividade" em cima, "média" e "desvio"
+            embaixo, com a linha curta separando
+  cuidado   `\multirow` (juntar linhas) é outro pacote e quase sempre piora a
+            leitura: antes de juntar vertical, pergunte se a tabela não quer ser duas
+
+## pcolumn · 1984
+> etapa: 4
+> resumo: `p{4cm}`: coluna com largura fixa, onde o texto quebra em várias linhas
+> papel: uso
+
+`l`, `c` e `r` não quebram linha: a célula cresce até onde precisar, e uma
+coluna de observação empurra a tabela pra fora da margem (o `Overfull \hbox` do
+log). Pra coluna de texto existe o `p`, que recebe uma largura e quebra dentro
+dela.
+
+  \begin{tabular}{lp{6cm}}       a 2ª coluna tem 6 cm e quebra o texto
+  Lona & chegou rasgada na borda e foi devolvida \\
+
+Variações: `m{}` centraliza vertical, `b{}` alinha pela última linha. E o
+`tabularx` dá a coluna `X`, que divide o que sobra da largura total:
+
+  \usepackage{tabularx}
+  \begin{tabularx}{\textwidth}{lX}   a coluna X ocupa o resto da linha
+
+  núcleo    `p{}` vem com o LaTeX; `m{}` e `b{}` vêm do `array`
+  pacote    `tabularx` (coluna `X`, largura total fixa)
+  olhe      `Overfull \hbox` apontando a linha da tabela = ela passou da margem
+  exemplo   na tabela de tratamentos do TCC: a coluna "descrição" como `p{7cm}`,
+            pro texto quebrar em vez de estourar a página
+  cuidado   largura em cm chumbada quebra quando a margem muda (outra classe, outro
+            modelo): `X` do tabularx ou `\linewidth` em conta aguentam melhor
+
+## siunitx · 2008
+> etapa: 4
+> resumo: número e unidade com regra: `\num`, `\unit`, `\qty` cuidam de espaço, expoente e vírgula
+> papel: uso
+
+O Joseph Wright escreveu o `siunitx` pra resolver de uma vez o que todo mundo
+fazia à mão: espaço certo entre número e unidade (fino e sem quebra), unidade
+reta, expoente negativo em vez de barra, milhar e decimal no formato do
+documento.
+
+  \qty{30}{\kg\per\hectare}      30 kg ha⁻¹      número + unidade juntos
+  \num{12500}                    12 500          separador de milhar
+  \unit{\celsius}                °C              só a unidade
+  \sisetup{output-decimal-marker={,}}   vírgula decimal, no preâmbulo
+
+Em português a vírgula decimal é a norma, e é o `\sisetup` que resolve isso pro
+documento inteiro — em vez de `12{,}5` em cada fórmula.
+
+  pacote    `\usepackage{siunitx}`; `\qty`/`\unit` são a versão 3 (as antigas eram
+            `\SI` e `\si`, que ainda funcionam)
+  olhe      o `.fls` diz se o siunitx entrou; o `.log` reclama de unidade escrita errada
+  exemplo   no TCC de agro: `\qty{2,5}{\tonne\per\hectare}` no texto e coluna `S`
+            na tabela — nenhuma unidade digitada à mão
+  cuidado   não vem em todo TeX Live mínimo (no Fedora é um pacote à parte); e
+            unidade composta se escreve com `\per`, não com "/" digitado
+
+## scolumn · 2008
+> etapa: 4
+> resumo: a coluna `S` do siunitx: números alinhados pela vírgula decimal, sozinhos
+> papel: uso
+
+Coluna `r` alinha pela direita, e aí 112,50 e 98,0 ficam com a vírgula em
+lugares diferentes. A coluna `S` do siunitx entende o número e alinha pela
+**vírgula**, com o milhar e as casas no formato que você pediu.
+
+  \begin{tabular}{l S[table-format=3.2]}
+  \toprule
+  Mês & {Valor (R\$)} \\     cabeçalho entre chaves: senão o S tenta ler como número
+  \midrule
+  Janeiro & 112.50 \\        você digita com ponto; sai com vírgula se o sisetup disser
+  Fevereiro & 98.00 \\
+  \bottomrule
+  \end{tabular}
+
+`table-format=3.2` reserva três dígitos antes e dois depois: a coluna fica com
+largura estável mesmo que um valor cresça.
+
+  pacote    siunitx (`S`, `table-format`, `table-align-text-pre`)
+  olhe      número fugindo da coluna = `table-format` apertado; cabeçalho explodindo
+            = faltou a chave em volta dele
+  exemplo   a tabela de médias do relatório: coluna `S` pra cada variável, unidade
+            no cabeçalho, nenhum espaço batido à mão
+  cuidado   célula que não é número (um "—", um "n.d.", uma letra de significância)
+            precisa de chaves ou de `\multicolumn{1}{c}{…}`
+
+## longtable · 1990
+> etapa: 4
+> resumo: tabela que passa de uma página, repetindo o cabeçalho em cada uma
+> papel: uso
+
+`tabular` é uma caixa só: se não cabe na página, ela vaza ou é empurrada
+inteira. O `longtable` (do David Carlisle, no pacote `tools`, começo dos anos 90) quebra
+a tabela entre páginas e repete o que você marcar como cabeçalho.
+
+  \usepackage{longtable}
+  \begin{longtable}{lrr}
+  \toprule
+  Data & Consumo & Valor \\
+  \midrule
+  \endhead                     ← tudo acima disso repete em cada página
+  2026-01-02 & 12 & 112,50 \\
+  ...
+  \bottomrule
+  \end{longtable}
+
+`\endfirsthead` muda o cabeçalho da primeira página, e `\endfoot` repete um pé.
+O número de páginas e as larguras se acertam na segunda compilação (o
+`latexmk` já faz isso).
+
+  pacote    `longtable`; combina com booktabs sem problema
+  olhe      aviso do longtable no log = as larguras mudaram, precisa de outra passada
+  exemplo   o apêndice do TCC com a série de dados mês a mês: 80 linhas, cabeçalho
+            repetindo em cada página
+  cuidado   não é float: ele não "flutua" pra outra página, fica onde está no
+            arquivo, e por isso não entra em `table` (a legenda vai dentro dele)
