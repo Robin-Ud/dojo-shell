@@ -27,6 +27,12 @@ Atualizar: `xeque atualizar` (git pull do xeque e do dojo). Seus dados ficam na 
 git, e nunca são tocados: histórico, configs e tema. (Instalação de antes da
 `pessoal/` migra sozinha no primeiro uso.)
 
+### Do dia só de revisão
+
+Por padrão o do dia pode trazer qualquer puzzle livre ou de etapa já aberta, inclusive um que
+você nunca viu. Com `{"dia": "revisao"}` no `pessoal/configs.json` ele sorteia só entre os
+que você já jogou, de todas as trilhas: revisão pura.
+
 ### Tema próprio
 
 O conteúdo base é neutro (faculdade, república, Downloads). Pra deixar com a sua

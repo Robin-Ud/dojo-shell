@@ -101,6 +101,8 @@ no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 
   **ontem**, pra o de hoje não trocar ao desbloquear); sha1 da data escolhe. Caiu de
   trilha → modo `{t}-dia`: roda com o ambiente dela (`rodar_dia`), Elo dela, e conta
   pro desbloqueio (`limpos_recentes`). `e_dia(modo)` reconhece os dois.
+  `"dia": "revisao"` no pessoal/configs.json (o Matheus usa): só o que já foi jogado até
+  ontem, de todas as trilhas e do livre — revisão, nada novo.
 - Trilha: arena ganha `raiz/bin` com symlinks pro busybox (ou pro /usr/bin na camada
   gnu) só dos `cmds` das etapas 1..N (configs.json → `trilha`). RC e check rodam com
   `$XEQUE_PATH_REAL`. Desbloqueio = `desbloqueio.limpos` ids diferentes ok entre os
