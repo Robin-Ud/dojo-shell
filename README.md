@@ -17,12 +17,13 @@ dia (fish, zsh...): o xeque abre o bash dele dentro da arena.
 curl -fsSL https://raw.githubusercontent.com/Robin-Ud/xeque/main/SetXeque.sh | bash
 ```
 
-Instala o que falta (git, python3 ≥ 3.10, busybox), baixa em `~/xeque`, cria o
-comando `xeque` e roda o teste na sua máquina. Com `--chave tskey-...` (o Matheus
+Instala o que falta (git, python3 ≥ 3.10, busybox), baixa em `~/xeque`, baixa o motor
+([dojo](https://github.com/Robin-Ud/dojo)) em `~/.local/share/dojo`, cria os comandos `xeque`
+e `dojo` e roda o teste na sua máquina. Com `--chave tskey-...` (o Matheus
 te manda) ele também libera acesso por ssh via Tailscale, só com chave, depois de
 perguntar; `~/xeque/SetXeque.sh --remover-acesso` desfaz.
 
-Atualizar: `xeque atualizar` (git pull). Seus dados ficam na pasta `pessoal/`, fora do
+Atualizar: `xeque atualizar` (git pull do xeque e do dojo). Seus dados ficam na pasta `pessoal/`, fora do
 git, e nunca são tocados: histórico, configs e tema. (Instalação de antes da
 `pessoal/` migra sozinha no primeiro uso.)
 
@@ -54,7 +55,7 @@ xeque dia          # puzzle do dia (o mesmo o dia inteiro): livre ou de etapa ab
 xeque stats        # rating, ofensiva, acerto por tema (pior primeiro)
 xeque lista        # tudo que existe, por dificuldade
 xeque rever        # últimos jogados; o número reabre a lição ou o puzzle
-xeque atualizar    # baixa a versão nova (git pull)
+xeque atualizar    # baixa a versão nova do xeque e do motor (git pull)
 ```
 
 Dentro da arena:
@@ -196,3 +197,10 @@ lá. Caminho absoluto (`/home/voce/...`) ainda escapa — é um bash real.
   - `tema/` — (opcional) seus itens com o mesmo id dos do base
 - `SetXeque.sh` — instalador; `chaves/matheus.pub` é a chave que o acesso remoto autoriza
 - `xeque_test.sh` — teste isolado em /tmp
+
+## O motor: dojo
+
+A arena, o check, as dicas, o Elo, as fichas e as trilhas são o
+[dojo](https://github.com/Robin-Ud/dojo), num repo à parte, que também roda outras
+"culturas" de estudo (Python, Rust, C…). O xeque é a cultura do terminal. `dojo` lista as
+culturas instaladas.

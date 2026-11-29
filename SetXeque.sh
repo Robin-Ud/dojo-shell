@@ -58,8 +58,18 @@ instalar_xeque() {
     git clone -q "$REPO" "$DIR" && ok "xeque baixado em $DIR"
   fi
 
+  # o motor (dojo): arena, check, Elo, fichas. Repo à parte, usado por todas as culturas
+  local dojo="${DOJO_DIR:-$HOME/.local/share/dojo}"
+  if [ -d "$dojo/.git" ]; then
+    git -C "$dojo" pull --ff-only -q && ok "dojo atualizado em $dojo"
+  else
+    mkdir -p "$(dirname "$dojo")"
+    git clone -q "${DOJO_REPO:-https://github.com/Robin-Ud/dojo.git}" "$dojo" && ok "dojo baixado em $dojo"
+  fi
+
   mkdir -p "$HOME/.local/bin"
   ln -sf "$DIR/xeque.sh" "$HOME/.local/bin/xeque"
+  ln -sf "$dojo/dojo.sh" "$HOME/.local/bin/dojo"
   if command -v fish >/dev/null; then
     fish -c 'fish_add_path -U ~/.local/bin' && ok "~/.local/bin no PATH do fish"
   fi

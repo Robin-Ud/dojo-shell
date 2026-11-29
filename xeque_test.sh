@@ -2,7 +2,9 @@
 # Teste isolado em /tmp — o historico.csv real não é tocado.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEST_DIR="$(mktemp -d /tmp/xeque_test.XXXXXX)"
-cp "$SCRIPT_DIR"/{xeque.py,configs.json,licoes.md,puzzles.md,nativo.md,fichas.md,sistema.md,fichas_sistema.md,latex.md,fichas_latex.md,curiosidades.md} "$TEST_DIR/"
+cp "$SCRIPT_DIR"/{xeque.py,configs.json,setup.sh,check.sh,rc.sh,licoes.md,puzzles.md,nativo.md,fichas.md,sistema.md,fichas_sistema.md,latex.md,fichas_latex.md,curiosidades.md} "$TEST_DIR/"
+# o motor: o mesmo que o xeque.sh usa; o ponteiro do tutor fica no teste, não no ~/.local/state real
+export DOJO_DIR="${DOJO_DIR:-$HOME/.local/share/dojo}" DOJO_ESTADO="$TEST_DIR/estado"
 cd "$TEST_DIR" || exit 1
 falhas=0
 # arenas de um xeque aberto em outro terminal não contam como sobra do teste
@@ -164,7 +166,7 @@ assert x.carregar_itens(c, "licoes") == x.parse_itens("licoes.md")   # sem tema/
 rm -rf pessoal/tema pessoal/configs.json
 
 # instalação antiga: estado solto na raiz e configs.local.json → vai tudo pra pessoal/ sem sobrescrever
-mkdir -p mig/tema && cp xeque.py configs.json licoes.md puzzles.md nativo.md fichas.md sistema.md fichas_sistema.md latex.md fichas_latex.md curiosidades.md mig/
+mkdir -p mig/tema && cp xeque.py configs.json setup.sh check.sh rc.sh licoes.md puzzles.md nativo.md fichas.md sistema.md fichas_sistema.md latex.md fichas_latex.md curiosidades.md mig/
 cp pessoal/historico.csv mig/ && echo cd > mig/fichas_lidas.txt
 printf '{"tema": "tema", "rating_inicial": 900}\n' > mig/configs.local.json
 mkdir -p mig/pessoal && echo ls > mig/pessoal/fichas_lidas.txt

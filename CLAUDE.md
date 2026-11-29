@@ -1,19 +1,26 @@
 # CLAUDE.md
 
 Tutor + puzzles de terminal com rating Elo. Python puro, stdlib, sem packaging.
+É uma **cultura** do **dojo** (`~/deving/estudos/dojo`, o motor num repo à parte: arena, check,
+dicas, Elo, fichas, trilhas, menu). Aqui fica o conteúdo e o que é só do shell; mexer no motor
+segue o CLAUDE.md de lá, e o teste dele é este `xeque_test.sh`.
 Pra quem joga aprender shell fazendo — não resolver por ele. Repo público
 (github.com/Robin-Ud/xeque); amigos instalam com `SetXeque.sh` e atualizam com `xeque atualizar`.
 
 ## Rodar
 ```bash
-xeque                 # symlink ~/.local/bin/xeque → xeque.sh
+xeque                 # symlink ~/.local/bin/xeque → xeque.sh (acha o dojo; baixa na 1ª vez)
 ./xeque_test.sh       # teste isolado em /tmp (não toca o pessoal/)
 ./xeque.sh validar    # só o conteúdo
 ```
 
 ## Estrutura
 ```
-xeque.py        ← script único (4 zonas: data, arena, orquestração, interface)
+xeque.py        ← os ganchos do xeque no dojo: PATH por etapa (busybox), `xeque mapa`,
+                  anúncio de etapa, "o que estava por trás" da sistema, aviso sem TeX
+setup.sh        ← helpers do xeque pro ```setup``` (gera_*, alvo), depois dos do motor
+check.sh        ← helpers do xeque pro ```check``` (os do latex), depois dos do motor
+rc.sh           ← funções do xeque no bash da arena (compilar, ver, code), depois das do motor
 licoes.md       ← tutor (livre), ordem = ordem do arquivo
 puzzles.md      ← puzzles (livre), `## id · rating · título`
 nativo.md       ← trilha (nativo): lições e puzzles com `> etapa: N`
@@ -23,7 +30,8 @@ fichas_latex.md ← `## nome · ano`; linhas `núcleo`/`pacote`/`classe` (de ond
 fichas_sistema.md ← fichas de pasta (`## /etc`), arquivo e conceito; viram o `xeque mapa`
 fichas.md       ← `## cmd · ano`, `> etapa: N`, `> resumo:`: história + camadas + cuidado
 curiosidades.md ← `## id · onde · título`, `> tente:` (obrigatório), `> requer:`; sem rating, uma por dia (item 8 do menu)
-configs.json    ← vai pro git; pessoal/configs.json vai por cima (`carregar_cfg`)
+configs.json    ← vai pro git; pessoal/configs.json vai por cima (`carregar_cfg`). O bloco
+                  `cultura` diz ao dojo as trilhas e as chaves de cada uma (ver CULTURA.md do dojo)
 pessoal/        ← fora do git, tudo de quem joga (no note do Matheus é symlink do stow pro ~/.pessoal);
                   `migrar_pessoal` traz o estado solto na raiz das instalações antigas
   historico.csv   ← append-only (exceção: `recalcular` regrava rating_*, original em .bak); rating atual = último rating_depois da categoria
@@ -44,11 +52,11 @@ chaves/matheus.pub ← a chave que o acesso remoto autoriza (~/.ssh/xeque_amigos
 `> tags:`, `> inicio:` (pasta inicial relativa à arena), `> fichas: a, b` (lição:
 obrigatório; o resumo de cada ficha vai no topo da missão, e as não lidas abrem
 inteiras antes da arena — a ficha trava só o item que aponta pra ela, `ler_antes`), blocos ```` ```setup ```` e
-```` ```check ````. Setup roda com `set -e` e helpers `arq`, `bytes`, `quando`,
-`gera_estacao`, `gera_gastos` (base), `gera_amostras` (tema agro do Matheus) e `awkr`
-(SETUP_PRELUDE). Check tem `resp`, `resp_num`,
+```` ```check ````. Setup roda com `set -e` e helpers `arq`, `bytes`, `quando`, `awkr`
+(SETUP_PRELUDE do dojo) e `gera_estacao`, `gera_gastos` (base), `gera_amostras` (tema agro
+do Matheus) e `alvo` (setup.sh). Check tem `resp`, `resp_num`,
 `resp_arquivo`, `em`, `existe`, `sumiu`, `nenhum`, `usou`, `intacto`,
-`intacto_exceto`, `falha` (CHECK_PRELUDE); `$ORIG` = cópia intocada pós-setup.
+`intacto_exceto`, `falha` (CHECK_PRELUDE do dojo; os do latex no check.sh); `$ORIG` = cópia intocada pós-setup.
 Item é pergunta se o check chama `resp*`. Resposta certa no conteúdo e errada só
 no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 =
 "quase", que não gasta tentativa.

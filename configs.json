@@ -1,4 +1,20 @@
 {
+  "cultura": {
+    "nome": "xeque", "icone": "♞", "titulo": "puzzles de terminal", "comando": "xeque",
+    "prefixo": "XEQUE", "dojo_api": 1,
+    "livre": {"licoes": "licoes", "puzzles": "puzzles", "fichas": "fichas"},
+    "trilhas": [
+      {"id": "nativo", "sub": "trilha", "itens": "nativo", "fichas": "fichas",
+       "etapas": "trilha", "desbloqueio": "desbloqueio", "largura_id": 10,
+       "sobre": "o shell de qualquer máquina, só com os comandos que você desbloqueou"},
+      {"id": "sistema", "itens": "sistema", "fichas": "fichas_sistema", "trava": true,
+       "sobre": "a máquina por dentro: camadas, pastas, processos, boot, rede · `xeque mapa`"},
+      {"id": "latex", "itens": "latex", "fichas": "fichas_latex", "env": {"XEQUE_TEX": "1"},
+       "casa": true, "referencia": "diff", "rodape": " · compilar · ver", "some_vazia": true,
+       "fichas_papel": true, "vazia_curta": "precisa do TeX Live (latexmk)",
+       "sobre": "documentos: compilar, seções, matemática, tabelas, ABNT"}
+    ]
+  },
   "licoes": "licoes.md",
   "puzzles": "puzzles.md",
   "rating_inicial": 800,
