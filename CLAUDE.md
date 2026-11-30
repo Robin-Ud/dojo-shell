@@ -5,7 +5,7 @@ A cultura **shell** (antes "xeque"): tutor + puzzles de terminal com rating Elo.
 dicas, Elo, fichas, trilhas, menu). Aqui fica o conteúdo e o que é só do shell; mexer no motor
 segue o CLAUDE.md de lá, e o teste dele é este `teste.sh`.
 Pra quem joga aprender shell fazendo — não resolver por ele. Repo público
-(github.com/Robin-Ud/xeque); amigos instalam com `SetXeque.sh` e atualizam com `dojo atualizar`.
+(github.com/Robin-Ud/dojo-shell); amigos instalam com o `SetDojo.sh` do dojo e atualizam com `dojo atualizar`.
 
 ## Rodar
 ```bash
@@ -40,8 +40,8 @@ pessoal/        ← fora do git, tudo de quem joga (no note do Matheus é symlin
   fichas_lidas.txt ← append-only; ficha passada no leitor ou aberta pelo nome (`dojo shell ficha` retoma da 1ª que falta)
   configs.json    ← ajustes locais (era configs.local.json na raiz)
   tema/           ← itens com o mesmo id trocam os do base (`carregar_itens`); caminho relativo ao pessoal/
-SetXeque.sh     ← instalador idempotente (apt/dnf/pacman); --chave liga ssh+Tailscale, --remover-acesso desfaz
-chaves/matheus.pub ← a chave que o acesso remoto autoriza (~/.ssh/xeque_amigos_ed25519 do Matheus)
+xeque.sh        ← só a ponte de migração: manda quem ainda chama `xeque` pro SetDojo.sh (que está no
+                  repo do dojo, com as chaves/); sai quando todos tiverem migrado
 ```
 
 ## Formato de item (licoes.md / puzzles.md)

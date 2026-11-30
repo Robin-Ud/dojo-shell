@@ -16,14 +16,16 @@ Linux (Mint, Ubuntu, Debian, Fedora, Arch). Funciona com qualquer shell no dia a
 dia (fish, zsh...): o dojo abre o bash dele dentro da arena.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Robin-Ud/xeque/main/SetXeque.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Robin-Ud/dojo/main/SetDojo.sh | bash
 ```
 
-Instala o que falta (git, python3 ≥ 3.10, busybox), baixa em `~/xeque`, baixa o motor
-([dojo](https://github.com/Robin-Ud/dojo)) em `~/.local/share/dojo`, cria o comando
-`dojo` e roda o teste na sua máquina. Com `--chave tskey-...` (o Matheus
-te manda) ele também libera acesso por ssh via Tailscale, só com chave, depois de
-perguntar; `~/xeque/SetXeque.sh --remover-acesso` desfaz.
+O instalador mora no repo do [dojo](https://github.com/Robin-Ud/dojo) (o `SetDojo.sh`). Ele instala o que
+falta (git, python3 ≥ 3.10, busybox), baixa o motor em `~/.local/share/dojo` e esta cultura em
+`~/.local/share/dojo-shell`, cria o comando `dojo` e roda o teste na sua máquina. Com `--chave tskey-...`
+(o Matheus te manda) ele também libera acesso por ssh via Tailscale, só com chave, depois de perguntar;
+`~/.local/share/dojo/SetDojo.sh --remover-acesso` desfaz. Quem tinha o xeque em `~/xeque` é migrado
+sozinho (a pasta vira esta cultura, com o seu histórico). O `xeque.sh` deste repo é só uma ponte de
+migração: baixa o instalador pra quem ainda chama `xeque`.
 
 Atualizar: `dojo atualizar` (git pull do dojo e das culturas). Seus dados ficam na pasta `pessoal/`, fora do
 git, e nunca são tocados: histórico, configs e tema. (Instalação de antes da
@@ -177,7 +179,7 @@ lá. Caminho absoluto (`/home/voce/...`) ainda escapa — é um bash real.
   - `fichas_lidas.txt` — append-only, uma ficha por linha: o leitor retoma da primeira que falta
   - `configs.json` — (opcional) vai por cima do configs.json: tema, ajustes seus
   - `tema/` — (opcional) seus itens com o mesmo id dos do base
-- `SetXeque.sh` — instalador; `chaves/matheus.pub` é a chave que o acesso remoto autoriza
+- `xeque.sh` — ponte de migração pro `SetDojo.sh` (sai quando todo mundo tiver migrado)
 - `teste.sh` — teste isolado em /tmp
 
 ## O motor: dojo
