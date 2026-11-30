@@ -1,4 +1,4 @@
-# Helpers do xeque pro ```setup```, depois dos do motor (arq, bytes, quando, awkr).
+# Helpers da cultura pro ```setup```, depois dos do motor (arq, bytes, quando, awkr).
 gera_estacao() {  # ARQ ANO DIAS SEMENTE → data,tmin,tmax,chuva_mm
   awkr -v ano="$2" -v n="$3" -v s="${4:-1}" 'BEGIN{semente(s); print "data,tmin,tmax,chuva_mm";
     t0=mktime(ano " 01 01 12 00 00");

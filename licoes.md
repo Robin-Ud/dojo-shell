@@ -2,7 +2,7 @@
 
 Formato: `## ID · título`, texto da lição (vira o `meta`), `> dica:`, `> solucao:`,
 `> inicio:` (pasta onde o shell abre, relativa à arena) e os blocos `setup` / `check`.
-Rode `./xeque.sh validar` depois de mexer aqui.
+Rode `dojo shell validar` depois de mexer aqui.
 
 ## 01 · Onde estou?
 > fichas: pwd, cd, ls
@@ -18,7 +18,7 @@ A tecla **Tab** completa nomes: digite `cd sa` e aperte Tab. Use Tab SEMPRE —
 é mais rápido e evita erro de digitação (adeus `cd obisidian`).
 
 Aqui dentro, `~` é a pasta da arena, não a sua home de verdade.
-Comandos do xeque: `pronto` confere · `dica` ajuda · `meta` relê · `reset` recomeça.
+Comandos do dojo: `pronto` confere · `dica` ajuda · `meta` relê · `reset` recomeça.
 
 MISSÃO: entre na pasta `calculo` do ano **2025** de `faculdade/` e digite `pronto` lá dentro.
 

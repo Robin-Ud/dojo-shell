@@ -1,7 +1,7 @@
 # Curiosidades
 
 Atalhos e truques que quase ninguém descobre sozinho. Sem puzzle e sem rating: o
-`xeque curiosidade` mostra uma que você ainda não viu (a mesma o dia todo, até
+`dojo shell curiosidade` mostra uma que você ainda não viu (a mesma o dia todo, até
 você ver) e o menu deixa a próxima à vista.
 
 Formato: `## id · onde · título`. `> tente:` (obrigatório) é o que fazer agora pra
@@ -94,7 +94,7 @@ e sequências como `{1..5}`.
 ## underscore · bash · $_ é o último argumento (pra script e pra pressa)
 `mkdir -p fotos/2026/viagem && cd $_` cria e já entra. `$_` é o último argumento
 do comando anterior, mas como variável: funciona dentro de script, onde o Alt+. não existe.
-> tente: rode `mkdir -p /tmp/teste/xeque && cd $_` e depois `pwd`
+> tente: rode `mkdir -p /tmp/teste/shell && cd $_` e depois `pwd`
 
 ## ctrl-z · shell · Ctrl+Z pausa o programa, fg volta pra ele
 Tá no meio de um `less` ou do vi e precisa de um comando rápido? **Ctrl+Z**

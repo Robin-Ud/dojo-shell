@@ -30,7 +30,7 @@ e o kernel decide se deixa. "Permission denied" é o kernel dizendo não.
 
 O resto vem de outros projetos, empilhado em cima dele:
 
-  apps              navegador, editor, o próprio xeque
+  apps              navegador, editor, o próprio dojo
   gráfico           quem desenha as janelas (lição c)
   base              bash, ls, cp, a glibc: quase tudo do projeto GNU (lição b)
   systemd           o primeiro programa que o kernel liga; ele sobe todo o resto
@@ -389,7 +389,7 @@ um filho, o filho ganha uma **cópia** delas. Mexer na cópia não muda o origin
 Por isso o `cd` é embutido no shell (`ficha cd` na trilha nativa): um programa
 `cd` mudaria a pasta dele mesmo e morreria, e a sua continuaria onde estava.
 
-Repare: aqui `echo $HOME` mostra a arena, não a sua casa. O xeque abriu este
+Repare: aqui `echo $HOME` mostra a arena, não a sua casa. O dojo abriu este
 shell com outra cópia do ambiente — é só uma variável. A casa de verdade está
 em `$DOJO_CASA` (aqui, só leitura).
 
@@ -656,7 +656,7 @@ resp "$(findmnt -no FSTYPE /)"
 > fichas: fhs, /usr, /etc, /var, /bin
 
 Desde 1994 as distros seguem um combinado de onde cada coisa mora: o **FHS**.
-O primeiro nível do `/`, numa linha cada (`xeque mapa` mostra todos, com ficha):
+O primeiro nível do `/`, numa linha cada (`dojo shell mapa` mostra todos, com ficha):
 
   /usr          os programas e tudo que vem com eles (ícones, manuais, bibliotecas)
   /etc          a configuração da máquina inteira

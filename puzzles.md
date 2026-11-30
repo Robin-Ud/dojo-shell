@@ -2,7 +2,7 @@
 
 Formato: `## id · rating · título`, enunciado, `> tags:`, `> dica:`, `> solucao:`,
 `> inicio:` e blocos `setup` / `check`. O rating diz a dificuldade (Elo).
-Rode `./xeque.sh validar` depois de mexer aqui.
+Rode `dojo shell validar` depois de mexer aqui.
 
 ## p-conta-pdf · 400 · Quantos PDFs?
 

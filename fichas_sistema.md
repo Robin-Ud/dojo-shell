@@ -1,11 +1,11 @@
 # Fichas do sistema
 
 Mesmo formato do `fichas.md`: `## nome · ano (ou época)`, `> etapa: N`, `> resumo:`
-(uma linha; vai no topo das lições e no `xeque mapa`) e o texto. Aqui a ficha é de
+(uma linha; vai no topo das lições e no `dojo shell mapa`) e o texto. Aqui a ficha é de
 **pasta** (`## /etc`), de **arquivo** (`## /etc/os-release`) ou de **conceito**
 (`## kernel`). Linhas que começam com `  FHS`, `  Fedora`, `  Mint`, `  olhe` ou
 `  cuidado` ganham cor: o padrão, o que muda em cada distro, um comando pra ver
-com os próprios olhos e quando morde. Na arena: `ficha /etc`; fora: `xeque ficha /etc`.
+com os próprios olhos e quando morde. Na arena: `ficha /etc`; fora: `dojo shell ficha /etc`.
 
 ## kernel · 1991
 > etapa: 1
@@ -262,7 +262,7 @@ o FSSTND, que virou o **FHS** (Filesystem Hierarchy Standard) em 1997; a versão
 A regra de bolso:
 **/usr é o que veio no pacote, /etc é o que o admin muda, /var é o que muda sozinho.**
 
-  olhe      man hier (o FHS explicado pasta por pasta) · xeque mapa
+  olhe      man hier (o FHS explicado pasta por pasta) · dojo shell mapa
   Fedora    segue o FHS, com o usrmerge completo (até o /usr/sbin virou atalho)
   Mint      segue o FHS; as bibliotecas ficam em /usr/lib/x86_64-linux-gnu (multiarch do Debian)
   cuidado   o FHS é um combinado, não uma lei. Programa de fora às vezes inventa
@@ -442,7 +442,7 @@ e some no desligar. O Fedora 15 foi um dos primeiros a ter.
 > resumo: temporário de todo mundo: qualquer um escreve, só o dono apaga o que é seu
 
 Qualquer usuário pode criar arquivo aqui, mas o **sticky bit** (o `t` em
-`drwxrwxrwt`) impede um de apagar o do outro. A arena do xeque mora aqui.
+`drwxrwxrwt`) impede um de apagar o do outro. A arena do dojo mora aqui.
 
   olhe      ls -ld /tmp · findmnt -T /tmp
   Fedora    tmpfs desde 2013: vive na RAM, some no desligar
