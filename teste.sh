@@ -112,18 +112,24 @@ hoje = date(2026, 3, 10)
 ids = [p["id"] for p in x.puzzles_da_etapa(nat, 1)]
 h = lambda i, dia: {"modo": "nativo-dia", "id": i, "resultado": "ok", "rating_depois": "1", "data_hora": dia + "T09:00:00"}
 pool = x.pool_do_dia(ps, {"nativo": nat}, [], c, hoje)
-assert all(t == "livre" for p, t, n in pool[:len(ps)]) and len([1 for p, t, n in pool if t == "livre"]) == len(ps)
-assert {(t, p["etapa"]) for p, t, n in pool if t != "livre"} == {("nativo", 1)}
-assert all(p["rating"] for p, t, n in pool)                                  # lição não cai
-ontem = x.pool_do_dia(ps, {"nativo": nat}, [h(i, "2026-03-09") for i in ids[:5]], c, hoje)
-assert any(p["etapa"] == 2 for p, t, n in ontem if t == "nativo")            # o do dia conta pro desbloqueio
-mesmo_dia = x.pool_do_dia(ps, {"nativo": nat}, [h(i, "2026-03-10") for i in ids[:5]], c, hoje)
-assert not any(p["etapa"] == 2 for p, t, n in mesmo_dia if t == "nativo")   # desbloquear hoje não troca o de hoje
+assert pool == []                                                            # nada jogado: nada pra rever
+lv = ps[0]["id"]
+hl = lambda i, dia: {"modo": "puzzle", "id": i, "resultado": "ok", "rating_depois": "1", "data_hora": dia + "T09:00:00"}
+ontem = x.pool_do_dia(ps, {"nativo": nat}, [hl(lv, "2026-03-09")] + [h(i, "2026-03-09") for i in ids[:5]], c, hoje)
+assert {(p["id"], t) for p, t, n in ontem if t == "livre"} == {(lv, "livre")}   # só o livre já jogado
+assert {p["id"] for p, t, n in ontem if t == "nativo"} == set(ids[:5])          # e só os da trilha já jogados
+assert all(n == 2 for p, t, n in ontem if t == "nativo")                  # etapa de ontem (5 limpos abrem a 2)
+assert all(p["rating"] for p, t, n in ontem)                                 # lição não cai
+mesmo_dia = x.pool_do_dia(ps, {"nativo": nat}, [hl(lv, "2026-03-10")] + [h(i, "2026-03-10") for i in ids[:5]], c, hoje)
+assert mesmo_dia == []                                                       # jogado hoje não entra
+nao_jogado = x.pool_do_dia(ps, {"nativo": nat}, [hl(lv, "2026-03-09")], c, hoje)
+assert [p["id"] for p, t, n in nao_jogado] == [lv]                           # o resto continua de fora
+pool = ontem
 assert x.puzzle_do_dia(pool, hoje) == x.puzzle_do_dia(pool, hoje)
 assert x.categoria("sistema-dia") == "sistema" and x.categoria("dia") == "livre"
 assert x.comando_de("nativo-dia", "n1-p1") == "dojo shell trilha n1-p1" and x.comando_de("dia", "p-du") == "dojo shell puzzle p-du"
 assert x.e_dia("sistema-dia") and x.e_dia("dia") and not x.e_dia("nativo")
-' && ok "do dia: livres + etapas abertas de cada trilha, etapa de ontem" || nok "pool_do_dia"
+' && ok "do dia: só revisão (jogado até ontem), etapa de ontem" || nok "pool_do_dia"
 rn=$(python3 -c 'import json, shell as x; print(x.rating_atual(x.read_hist(), json.load(open("configs.json")), "nativo"))')
 printf '%s\n' "type -P grep >/dev/null || echo sem > $TEST_DIR/semgrep_dia" 'ls -R predio' 'responder sala_6' | python3 -c '
 import json, shell as x; c = json.load(open("configs.json")); nat = x.parse_itens("nativo.md")
