@@ -391,7 +391,7 @@ Por isso o `cd` é embutido no shell (`ficha cd` na trilha nativa): um programa
 
 Repare: aqui `echo $HOME` mostra a arena, não a sua casa. O xeque abriu este
 shell com outra cópia do ambiente — é só uma variável. A casa de verdade está
-em `$XEQUE_CASA` (aqui, só leitura).
+em `$DOJO_CASA` (aqui, só leitura).
 
 MISSÃO: faça um **shell filho** escrever o valor de `CAFE` (que tem que ser
 `forte`) no arquivo `visto.txt`.
@@ -701,7 +701,7 @@ A sua pasta atual não é "um lugar da máquina": é um **atributo do processo**
 arquivos da árvore.
 
 Aqui o `~` é a arena, que mora no `/tmp`. Já a sua casa de verdade está em
-`$XEQUE_CASA`. Elas podem estar em sistemas de arquivos diferentes:
+`$DOJO_CASA`. Elas podem estar em sistemas de arquivos diferentes:
 
   $ findmnt -T PASTA      em qual montagem essa pasta cai
   $ df -h PASTA           o espaço do sistema de arquivos dela
@@ -723,7 +723,7 @@ mkdir -p notas
 ```
 
 ```check
-resp "$(findmnt -no FSTYPE -T "$XEQUE_ARENA")"
+resp "$(findmnt -no FSTYPE -T "$DOJO_ARENA")"
 ```
 
 ## s3-d · Pastas que não ocupam disco
@@ -763,20 +763,20 @@ resp "$(findmnt -no FSTYPE -T /dev)"
 > tipo: investigar
 
 Qual é o **tipo** do sistema de arquivos onde está a sua casa **de verdade**
-(`$XEQUE_CASA`, não a arena)?
+(`$DOJO_CASA`, não a arena)?
 
 > tags: montagem, findmnt
 > dica: o mesmo comando que mostra as montagens diz em qual delas uma pasta cai
 > dica: use a variável no lugar do ~ — o ~ daqui é a arena
-> solucao: findmnt -T "$XEQUE_CASA"
-> solucao: responder "$(findmnt -no FSTYPE -T "$XEQUE_CASA")"
+> solucao: findmnt -T "$DOJO_CASA"
+> solucao: responder "$(findmnt -no FSTYPE -T "$DOJO_CASA")"
 
 ```setup
 mkdir -p notas
 ```
 
 ```check
-resp "$(findmnt -no FSTYPE -T "$XEQUE_CASA")"
+resp "$(findmnt -no FSTYPE -T "$DOJO_CASA")"
 ```
 
 ## s3-p2 · 500 · Quantos no primeiro andar
@@ -804,20 +804,20 @@ resp "$(ls / | wc -l)"
 > tipo: investigar
 
 Qual é o **tamanho total** do sistema de arquivos da sua casa de verdade
-(`$XEQUE_CASA`)? Responda como o `df -h` escreve (ex.: 98G).
+(`$DOJO_CASA`)? Responda como o `df -h` escreve (ex.: 98G).
 
 > tags: montagem, df
 > dica: o df mostra o espaço de um sistema de arquivos se você passar uma pasta dele
 > dica: o total é a coluna Tam. (Size); o ~ daqui é a arena, não a casa
-> solucao: df -h "$XEQUE_CASA"
-> solucao: responder "$(df -h --output=size "$XEQUE_CASA" | tail -1)"
+> solucao: df -h "$DOJO_CASA"
+> solucao: responder "$(df -h --output=size "$DOJO_CASA" | tail -1)"
 
 ```setup
 mkdir -p notas
 ```
 
 ```check
-resp "$(df -h --output=size "$XEQUE_CASA" | tail -1 | tr -d ' ')"
+resp "$(df -h --output=size "$DOJO_CASA" | tail -1 | tr -d ' ')"
 ```
 
 ## s3-p4 · 700 · Pastas que vivem na memória
@@ -924,7 +924,7 @@ echo "pôr do sol" > albuns/2024/praia/legenda.txt
 ```
 
 ```check
-resp_um_de albuns/2024/praia "~/albuns/2024/praia" "$XEQUE_ARENA/albuns/2024/praia" "$(cd "$XEQUE_ARENA/albuns/2024/praia" && pwd -P)"
+resp_um_de albuns/2024/praia "~/albuns/2024/praia" "$DOJO_ARENA/albuns/2024/praia" "$(cd "$DOJO_ARENA/albuns/2024/praia" && pwd -P)"
 ```
 
 ## s3-p7 · 900 · O disco de verdade

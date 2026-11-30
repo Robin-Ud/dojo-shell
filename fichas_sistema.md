@@ -403,7 +403,7 @@ Cada usuário ganha `/home/NOME`, que é o `~`. Lá ficam seus arquivos e os
 ponto-arquivos (`.config`, `.local`, `.bashrc`). O `/home` separado do `/`
 permite reinstalar o sistema sem perder nada seu.
 
-  olhe      echo $XEQUE_CASA · ls -ld /home/* · findmnt -T /home
+  olhe      echo $DOJO_CASA · ls -ld /home/* · findmnt -T /home
   Fedora    subvolume btrfs próprio; sua casa nasce fechada pros outros (700)
   Mint      na mesma partição do / por padrão; a casa costuma nascer 750 ou 755
             (o grupo, ou todo mundo, lista) — confira com ls -ld ~

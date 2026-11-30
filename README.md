@@ -1,29 +1,31 @@
-# xeque ♞
+# shell 🐚
 
-`:Tutor` do terminal + puzzles com rating, estilo chess.com — puro Python, zero deps.
+A cultura do shell e da máquina por dentro: `:Tutor` do terminal + puzzles com rating, estilo
+chess.com — puro Python, zero deps. Roda no motor [dojo](https://github.com/Robin-Ud/dojo) com
+`dojo shell` (antes se chamava xeque).
 
-![Um puzzle do xeque no meio da tentativa](docs/xeque.png)
+![Um puzzle no meio da tentativa](docs/shell.png)
 
 Cada desafio monta uma **arena descartável** em `/tmp` e abre um **bash de verdade**
-lá dentro. Você resolve com comandos reais; o xeque confere o resultado
+lá dentro. Você resolve com comandos reais; o dojo confere o resultado
 (arquivos, pasta onde você parou, ou a resposta que você deu).
 
 ## Instalar
 
 Linux (Mint, Ubuntu, Debian, Fedora, Arch). Funciona com qualquer shell no dia a
-dia (fish, zsh...): o xeque abre o bash dele dentro da arena.
+dia (fish, zsh...): o dojo abre o bash dele dentro da arena.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Robin-Ud/xeque/main/SetXeque.sh | bash
 ```
 
 Instala o que falta (git, python3 ≥ 3.10, busybox), baixa em `~/xeque`, baixa o motor
-([dojo](https://github.com/Robin-Ud/dojo)) em `~/.local/share/dojo`, cria os comandos `xeque`
-e `dojo` e roda o teste na sua máquina. Com `--chave tskey-...` (o Matheus
+([dojo](https://github.com/Robin-Ud/dojo)) em `~/.local/share/dojo`, cria o comando
+`dojo` e roda o teste na sua máquina. Com `--chave tskey-...` (o Matheus
 te manda) ele também libera acesso por ssh via Tailscale, só com chave, depois de
 perguntar; `~/xeque/SetXeque.sh --remover-acesso` desfaz.
 
-Atualizar: `xeque atualizar` (git pull do xeque e do dojo). Seus dados ficam na pasta `pessoal/`, fora do
+Atualizar: `dojo atualizar` (git pull do dojo e das culturas). Seus dados ficam na pasta `pessoal/`, fora do
 git, e nunca são tocados: histórico, configs e tema. (Instalação de antes da
 `pessoal/` migra sozinha no primeiro uso.)
 
@@ -38,29 +40,29 @@ que você já jogou, de todas as trilhas: revisão pura.
 O conteúdo base é neutro (faculdade, república, Downloads). Pra deixar com a sua
 cara, crie `pessoal/tema/licoes.md`, `pessoal/tema/puzzles.md` ou `pessoal/tema/nativo.md`
 com itens de **mesmo id** (o do tema troca o do base; o que faltar vem do base) e
-ponha `{"tema": "tema"}` no `pessoal/configs.json`. Rode `xeque validar` depois.
+ponha `{"tema": "tema"}` no `pessoal/configs.json`. Rode `dojo shell validar` depois.
 
 ## Uso
 
 ```bash
-xeque              # menu: trilhas (nativo, sistema), tutor, puzzle, do dia, stats, fichas, rever, curiosidade
-xeque trilha       # trilha nativa: próxima lição/puzzle da sua etapa
-xeque sistema      # trilha sistema: a máquina por dentro (camadas, pastas, processos...)
-xeque mapa         # a árvore desde o /, uma linha por pasta, com o que ela guarda
-xeque ficha        # leitor: retoma da primeira ficha não lida (Enter · v volta · q depois)
-xeque ficha cmd    # uma ficha (história e camadas POSIX/GNU/Mac), com pager
-xeque ficha /etc   # ficha de pasta (o que é, Fedora × Mint, cuidado)
-xeque ficha lista  # todas por etapa, • nas não lidas
-xeque curiosidade  # um atalho/truque que você não conhece (Alt+., Ctrl+X Ctrl+E, less, kitty…); Enter traz outro
-xeque curiosidade lista  # todas, • nas não vistas
-xeque tutor        # continua de onde parou (xeque tutor 7 → lição 07)
-xeque puzzle       # puzzle perto do seu rating; Enter pro próximo
-xeque puzzle p-du  # um puzzle específico
-xeque dia          # puzzle do dia (o mesmo o dia inteiro): livre ou de etapa aberta de qualquer trilha
-xeque stats        # rating, ofensiva, acerto por tema (pior primeiro)
-xeque lista        # tudo que existe, por dificuldade
-xeque rever        # últimos jogados; o número reabre a lição ou o puzzle
-xeque atualizar    # baixa a versão nova do xeque e do motor (git pull)
+dojo shell                # menu: trilhas (nativo, sistema), tutor, puzzle, do dia, stats, fichas, rever, curiosidade
+dojo shell trilha       # trilha nativa: próxima lição/puzzle da sua etapa
+dojo shell sistema      # trilha sistema: a máquina por dentro (camadas, pastas, processos...)
+dojo shell mapa         # a árvore desde o /, uma linha por pasta, com o que ela guarda
+dojo shell ficha        # leitor: retoma da primeira ficha não lida (Enter · v volta · q depois)
+dojo shell ficha cmd    # uma ficha (história e camadas POSIX/GNU/Mac), com pager
+dojo shell ficha /etc   # ficha de pasta (o que é, Fedora × Mint, cuidado)
+dojo shell ficha lista  # todas por etapa, • nas não lidas
+dojo shell curiosidade  # um atalho/truque que você não conhece (Alt+., Ctrl+X Ctrl+E, less, kitty…); Enter traz outro
+dojo shell curiosidade lista  # todas, • nas não vistas
+dojo shell tutor        # continua de onde parou (dojo shell tutor 7 → lição 07)
+dojo shell puzzle       # puzzle perto do seu rating; Enter pro próximo
+dojo shell puzzle p-du  # um puzzle específico
+dojo shell dia          # puzzle do dia (o mesmo o dia inteiro): livre ou de etapa aberta de qualquer trilha
+dojo shell stats        # rating, ofensiva, acerto por tema (pior primeiro)
+dojo shell lista        # tudo que existe, por dificuldade
+dojo shell rever        # últimos jogados; o número reabre a lição ou o puzzle
+dojo shell atualizar    # baixa a versão nova da cultura e do motor (git pull)
 ```
 
 Dentro da arena:
@@ -77,12 +79,12 @@ Dentro da arena:
 
 ## Deixar pra depois
 
-Quer ler as fichas em sequência? `xeque ficha` (ou o item 6 do menu) abre o leitor
+Quer ler as fichas em sequência? `dojo shell ficha` (ou o item 6 do menu) abre o leitor
 na primeira não lida: Enter passa, `v` volta uma, `q` para e ele guarda onde você
 estava (`fichas_lidas.txt`). Lição ou puzzle: `exit` **antes de tentar** não conta e
-o xeque mostra o comando pra voltar (`xeque trilha n1-a`); a lição volta sozinha
-na próxima `xeque trilha`/`xeque tutor`. Sair **depois** de tentar conta como
-`abandonou` — senão dava pra fugir de toda derrota. `xeque rever` (item 7) reabre
+o dojo mostra o comando pra voltar (`dojo shell trilha n1-a`); a lição volta sozinha
+na próxima `dojo shell trilha`/`dojo shell tutor`. Sair **depois** de tentar conta como
+`abandonou` — senão dava pra fugir de toda derrota. `dojo shell rever` (item 7) reabre
 qualquer um dos últimos jogados.
 
 ## Trilha nativa
@@ -92,7 +94,7 @@ do que está instalado no seu note. Duas categorias, cada uma com seu Elo:
 
 | categoria | PATH | começa em |
 |---|---|---|
-| **nativo** (`xeque trilha`) | só o que você desbloqueou, via busybox | 400 |
+| **nativo** (`dojo shell trilha`) | só o que você desbloqueou, via busybox | 400 |
 | **livre** (`tutor`, `puzzle`, `dia` livre) | a máquina inteira: tree, bat, nvim... | 800 |
 
 A trilha começa com `ls mkdir touch cat` (mais os embutidos do shell: cd, pwd,
@@ -120,7 +122,7 @@ rede e segurança. Vale pro Fedora e pro Mint — onde os dois diferem, a ficha 
 Aqui o shell vê **a máquina inteira de verdade** (`/etc`, `/proc`, `journalctl`,
 `systemctl`), mas só escreve dentro da arena. Quem garante é o **landlock**, do
 próprio kernel (5.13+, sem root): tentar escrever na sua casa dá "Permissão negada",
-e o `sudo` nem roda. A casa de verdade fica em `$XEQUE_CASA`, só leitura.
+e o `sudo` nem roda. A casa de verdade fica em `$DOJO_CASA`, só leitura.
 
 Três tipos de puzzle: **investigar** (pergunta sobre a sua máquina; a resposta é
 conferida na hora, então vale em qualquer PC), **fazer** e **arrumar** (na arena).
@@ -132,7 +134,7 @@ achar programas → sua casa → pacotes → /var e logs → serviços → kerne
 boot → rede → segurança → não perder nada
 
 As etapas que ainda não têm conteúdo avisam "em construção". Kernel sem landlock:
-`xeque sistema --sem-trava` roda sem a trava (por sua conta).
+`dojo shell sistema --sem-trava` roda sem a trava (por sua conta).
 
 ## Rating
 
@@ -151,7 +153,7 @@ nada não conta. Os 10 primeiros puzzles valem em dobro (K=64), pra achar seu n�
 Repetir um puzzle que você já resolveu (ou cuja solução viu no `desisto`) é assimétrico:
 **acertar vale 20%** (lembrar a resposta não é subir de nível) e **errar custa 150%**
 (você já devia saber). Abandonar não conta como visto.
-Pesos em `configs.json`; mudou → `xeque recalcular` refaz o histórico (guarda `.bak`).
+Pesos em `configs.json`; mudou → `dojo shell recalcular` refaz o histórico (guarda `.bak`).
 
 Depois de cada puzzle aparecem **seus comandos** e a **solução de referência** —
 a parte que mais ensina é comparar as duas.
@@ -176,11 +178,11 @@ lá. Caminho absoluto (`/home/voce/...`) ainda escapa — é um bash real.
   - `configs.json` — (opcional) vai por cima do configs.json: tema, ajustes seus
   - `tema/` — (opcional) seus itens com o mesmo id dos do base
 - `SetXeque.sh` — instalador; `chaves/matheus.pub` é a chave que o acesso remoto autoriza
-- `xeque_test.sh` — teste isolado em /tmp
+- `teste.sh` — teste isolado em /tmp
 
 ## O motor: dojo
 
 A arena, o check, as dicas, o Elo, as fichas e as trilhas são o
 [dojo](https://github.com/Robin-Ud/dojo), num repo à parte, que também roda outras
-"culturas" de estudo (Python, Rust, C…). O xeque é a cultura do terminal. `dojo` lista as
+"culturas" de estudo (Python, Rust, C…). Esta (`shell`) é a cultura do terminal. `dojo` lista as
 culturas instaladas.

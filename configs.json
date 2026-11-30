@@ -1,14 +1,14 @@
 {
   "cultura": {
-    "nome": "xeque", "icone": "♞", "titulo": "puzzles de terminal", "comando": "xeque",
-    "prefixo": "XEQUE", "dojo_api": 1,
+    "nome": "shell", "icone": "🐚", "titulo": "o shell e a máquina por dentro", "comando": "dojo shell",
+    "dojo_api": 1,
     "livre": {"licoes": "licoes", "puzzles": "puzzles", "fichas": "fichas"},
     "trilhas": [
       {"id": "nativo", "sub": "trilha", "itens": "nativo", "fichas": "fichas",
        "etapas": "trilha", "desbloqueio": "desbloqueio", "largura_id": 10,
        "sobre": "o shell de qualquer máquina, só com os comandos que você desbloqueou"},
       {"id": "sistema", "itens": "sistema", "fichas": "fichas_sistema", "trava": true,
-       "sobre": "a máquina por dentro: camadas, pastas, processos, boot, rede · `xeque mapa`"}
+       "sobre": "a máquina por dentro: camadas, pastas, processos, boot, rede · `dojo shell mapa`"}
     ]
   },
   "licoes": "licoes.md",

@@ -1,30 +1,30 @@
 # CLAUDE.md
 
-Tutor + puzzles de terminal com rating Elo. Python puro, stdlib, sem packaging.
+A cultura **shell** (antes "xeque"): tutor + puzzles de terminal com rating Elo. Python puro, stdlib, sem packaging.
 É uma **cultura** do **dojo** (`~/deving/estudos/dojo`, o motor num repo à parte: arena, check,
 dicas, Elo, fichas, trilhas, menu). Aqui fica o conteúdo e o que é só do shell; mexer no motor
-segue o CLAUDE.md de lá, e o teste dele é este `xeque_test.sh`.
+segue o CLAUDE.md de lá, e o teste dele é este `teste.sh`.
 Pra quem joga aprender shell fazendo — não resolver por ele. Repo público
-(github.com/Robin-Ud/xeque); amigos instalam com `SetXeque.sh` e atualizam com `xeque atualizar`.
+(github.com/Robin-Ud/xeque); amigos instalam com `SetXeque.sh` e atualizam com `dojo atualizar`.
 
 ## Rodar
 ```bash
-xeque                 # symlink ~/.local/bin/xeque → xeque.sh (acha o dojo; baixa na 1ª vez)
-./xeque_test.sh       # teste isolado em /tmp (não toca o pessoal/)
-./xeque.sh validar    # só o conteúdo
+dojo shell            # o motor (~/deving/estudos/dojo) acha esta pasta e roda o shell.py
+./teste.sh            # teste isolado em /tmp (não toca o pessoal/); usa o dojo ao lado (../dojo)
+dojo shell validar    # só o conteúdo
 ```
 
 ## Estrutura
 ```
-xeque.py        ← os ganchos do xeque no dojo: PATH por etapa (busybox), `xeque mapa`,
+shell.py        ← os ganchos da cultura no dojo: PATH por etapa (busybox), `dojo shell mapa`,
                   anúncio de etapa, "o que estava por trás" da sistema
-setup.sh        ← helpers do xeque pro ```setup``` (gera_*), depois dos do motor
-rc.sh           ← funções do xeque no bash da arena (hoje só o cabeçalho), depois das do motor
+setup.sh        ← helpers da cultura pro ```setup``` (gera_*), depois dos do motor
+rc.sh           ← funções da cultura no bash da arena (hoje só o cabeçalho), depois das do motor
 licoes.md       ← tutor (livre), ordem = ordem do arquivo
 puzzles.md      ← puzzles (livre), `## id · rating · título`
 nativo.md       ← trilha (nativo): lições e puzzles com `> etapa: N`
 sistema.md      ← trilha sistema: igual, + `> tipo:`, `> requer:`, `> sem:`
-fichas_sistema.md ← fichas de pasta (`## /etc`), arquivo e conceito; viram o `xeque mapa`
+fichas_sistema.md ← fichas de pasta (`## /etc`), arquivo e conceito; viram o `dojo shell mapa`
 fichas.md       ← `## cmd · ano`, `> etapa: N`, `> resumo:`: história + camadas + cuidado
 curiosidades.md ← `## id · onde · título`, `> tente:` (obrigatório), `> requer:`; sem rating, uma por dia (item 8 do menu)
 configs.json    ← vai pro git; pessoal/configs.json vai por cima (`carregar_cfg`). O bloco
@@ -37,7 +37,7 @@ pessoal/        ← fora do git, tudo de quem joga (no note do Matheus é symlin
   shell_hist      ← ↑ entre puzzles (últimos 2000); só memória, ctl/hist segue limpo
   shell_hist_nativo ← idem, só da trilha (pra ↑ não sugerir tree/bat)
   curiosidades_vistas.txt ← append-only; a vista não volta no sorteio do dia
-  fichas_lidas.txt ← append-only; ficha passada no leitor ou aberta pelo nome (`xeque ficha` retoma da 1ª que falta)
+  fichas_lidas.txt ← append-only; ficha passada no leitor ou aberta pelo nome (`dojo shell ficha` retoma da 1ª que falta)
   configs.json    ← ajustes locais (era configs.local.json na raiz)
   tema/           ← itens com o mesmo id trocam os do base (`carregar_itens`); caminho relativo ao pessoal/
 SetXeque.sh     ← instalador idempotente (apt/dnf/pacman); --chave liga ssh+Tailscale, --remover-acesso desfaz
@@ -59,7 +59,7 @@ no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 
 "quase", que não gasta tentativa.
 
 ## Regras
-- Mexeu em conteúdo → `./xeque.sh validar` tem que dar 0 falhas: arena crua
+- Mexeu em conteúdo → `dojo shell validar` tem que dar 0 falhas: arena crua
   FALHA no check e a solução PASSA. Respostas fixas em `> solucao: responder X`
   precisam bater com o dado gerado (prefira check calculando em `$ORIG`).
 - Dica é escada, nunca a solução: (1) no que pensar, sem comando; (2) qual
@@ -80,12 +80,12 @@ no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 
   projeto, senha que pareça de verdade. O base é neutro (faculdade, república,
   Downloads); a cor de cada um vai no `pessoal/tema/`. Item novo entra no base, com id
   estável (o histórico e os temas apontam pelo id). Mudou o base → `validar` sem
-  o pessoal/configs.json (é o que o `xeque_test.sh` faz) e com ele (o tema mesclado).
+  o pessoal/configs.json (é o que o `teste.sh` faz) e com ele (o tema mesclado).
 - Commit com o e-mail noreply do GitHub (configurado no repo), nunca o gmail.
   Padrão de mensagem no `~/.claude/CLAUDE.md` (Conventional Commits). Escopos:
   `arena`, `check`, `rating`, `trilha`, `sistema`, `curiosidades`, `fichas`, `menu`,
   `instalador`, `readme`; conteúdo é `content(nativo|puzzles|licoes|sistema|fichas|curiosidades)`.
-  O `git log --oneline` é o changelog que o `xeque atualizar` mostra pros amigos.
+  O `git log --oneline` é o changelog que o `dojo atualizar` mostra pros amigos.
 - HOME=arena dentro do shell; XDG_* continuam na home real (nvim/bat com config).
 - `ctl/tutor` existe → o Claude ajudou no meio; conta como +1 dica.
 - Rating: score = `nota()` (ok 1, ajuda parcial, resto 0), pesos em configs.json.
@@ -102,7 +102,7 @@ no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 
   ontem, de todas as trilhas e do livre — revisão, nada novo.
 - Trilha: arena ganha `raiz/bin` com symlinks pro busybox (ou pro /usr/bin na camada
   gnu) só dos `cmds` das etapas 1..N (configs.json → `trilha`). RC e check rodam com
-  `$XEQUE_PATH_REAL`. Desbloqueio = `desbloqueio.limpos` ids diferentes ok entre os
+  `$DOJO_PATH_REAL`. Desbloqueio = `desbloqueio.limpos` ids diferentes ok entre os
   últimos `janela` jogos da etapa. O `validar` roda a solução com o PATH da etapa
   do item; cada etapa precisa de ≥ `limpos` puzzles.
 - Ficha: dizer a camada de cada flag (POSIX × GNU × Mac/BSD), uma história curta
@@ -122,7 +122,7 @@ no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 
 - Trava: `travar()` (landlock via ctypes, syscalls 444–446) no `preexec_fn` do bash,
   da solução e do check no `validar`. Escreve só na raiz da arena, em `/dev` e no
   `fichas_lidas.txt`. NO_NEW_PRIVS junto (o sudo não roda). TMPDIR e XDG_STATE/CACHE
-  vão pra raiz; `$XEQUE_CASA` = home real (só leitura). Não usar bwrap: user namespace
+  vão pra raiz; `$DOJO_CASA` = home real (só leitura). Não usar bwrap: user namespace
   mostra root como nobody e o AppArmor do Mint bloqueia.
 - `> tipo: investigar | fazer | arrumar`; `> requer: a|b, c` (comando, caminho,
   `systemd` ou `tex:pacote` = `pacote.sty` na árvore do TeX Live; o item some na
@@ -143,6 +143,6 @@ no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 
 - Pesquisa que embasou as etapas (fora do git): `pessoal/pesquisa/Trilha sistema do xeque/`.
 
 ## Trilha latex
-Saiu do xeque: virou a cultura própria `~/deving/estudos/dojo-latex` (`dojo latex`).
+Saiu daqui: virou a cultura própria `~/deving/estudos/dojo-latex` (`dojo latex`).
 
 @pessoal/CLAUDE.md

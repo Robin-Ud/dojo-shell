@@ -17,7 +17,7 @@
 # escopo = a área, nunca o arquivo (lista no CLAUDE.md do projeto)
 # um assunto por commit; estilo nunca junto de comportamento
 #
-# escopos do xeque:
+# escopos da cultura shell:
 #   arena check rating trilha sistema curiosidades
 #   fichas menu instalador readme
 #   content(nativo|puzzles|licoes|sistema|fichas|curiosidades)

@@ -1,11 +1,11 @@
-"""xeque — :Tutor + puzzles de terminal, estilo chess.com. Puro Python, zero deps.
+"""shell — a cultura do shell e da máquina por dentro, rodada com `dojo shell`. Puro Python, zero deps.
 
 Cada desafio monta uma arena descartável em /tmp e abre um bash DE VERDADE lá
 dentro. Você resolve com comandos reais e digita `pronto` (ou `responder X`).
 
-O motor (arena, check, dicas, Elo, fichas, trilhas, menu) é o dojo, num repo à parte;
-aqui fica a cultura do shell: o PATH por etapa da trilha nativa, o mapa do sistema e os
-ganchos. Os helpers de bash do xeque moram em setup.sh e rc.sh.
+O motor (arena, check, dicas, Elo, fichas, trilhas, menu) é o dojo (o dojo.sh já o põe
+no PYTHONPATH), num repo à parte; aqui fica a cultura do shell: o PATH por etapa da trilha nativa, o mapa do sistema e os
+ganchos. Os helpers de bash da cultura moram em setup.sh e rc.sh.
 """
 import os
 import shutil
@@ -13,26 +13,8 @@ import sys
 
 DATA_DIR = os.path.dirname(os.path.abspath(__file__))
 
-
-def _achar_dojo() -> None:
-    """O motor mora em $DOJO_DIR, em ~/.local/share/dojo ou ao lado do xeque (../dojo)."""
-    try:
-        import dojo  # noqa: F401  (PYTHONPATH já aponta)
-        return
-    except ImportError:
-        pass
-    real = os.path.dirname(os.path.realpath(__file__))
-    for d in (os.environ.get('DOJO_DIR'), os.path.expanduser('~/.local/share/dojo'),
-              os.path.join(os.path.dirname(real), 'dojo')):
-        if d and os.path.isfile(os.path.join(d, 'dojo', '__init__.py')):
-            sys.path.insert(0, d)
-            return
-    sys.exit('xeque: não achei o motor (dojo). Rode o xeque.sh (ele baixa o dojo) ou aponte DOJO_DIR.')
-
-
-_achar_dojo()
 import dojo  # noqa: E402
-from dojo import *  # noqa: E402,F401,F403  (os testes usam xeque.read_hist, xeque.novo_rating…)
+from dojo import *  # noqa: E402,F401,F403  (os testes usam shell.read_hist, shell.novo_rating…)
 from dojo import arena as _arena, cli  # noqa: E402
 
 BUSYBOX = shutil.which('busybox')
@@ -63,7 +45,7 @@ def path_da_etapa(cfg: dict, fichas: list[dict], n: int) -> dict:
             'fichas': fichas_ate(fichas, n)}
 
 def env_arena(arena: str, ctl: str, inicio: str, trilha: bool = False, sistema: bool = False) -> dict:
-    """A assinatura antiga do xeque, por cima da do motor (bin, trava, trilha)."""
+    """A assinatura antiga da cultura, por cima da do motor (bin, trava, trilha)."""
     return _arena.env_arena(arena, ctl, inicio, trilha, sistema,
                             'sistema' if sistema else 'nativo' if trilha else None)
 
@@ -88,7 +70,7 @@ def tela_mapa(fichas_s: list[dict], sistema: list[dict], cfg: dict) -> None:
     nomes = {f['nome'] for f in pastas}
     def caminho(p, casa):
         return '/'.join(p) if casa else '/' + '/'.join(p)
-    out = [f"{C['b']}♞ mapa do sistema{C['0']}  {C['d']}você está na etapa {n} da trilha sistema{C['0']}\n"]
+    out = [f"{C['b']}{atual().icone} mapa do sistema{C['0']}  {C['d']}você está na etapa {n} da trilha sistema{C['0']}\n"]
     for f in pastas:
         p, casa = partes(f['nome']), f['nome'].startswith('~')
         acima = [caminho(p[:i], casa) for i in range(1 if casa else 0, len(p))]
@@ -99,11 +81,11 @@ def tela_mapa(fichas_s: list[dict], sistema: list[dict], cfg: dict) -> None:
     if conceitos:
         out.append(f"\n{C['b']}conceitos{C['0']}")
         out += [linha(f, f['nome'], 0) for f in sorted(conceitos, key=lambda f: f['etapa'])]
-    out.append(f"\n{C['d']}• = ainda não lida · xeque ficha /etc abre uma · na arena: ficha /etc{C['0']}")
+    out.append(f"\n{C['d']}• = ainda não lida · {atual().comando} ficha /etc abre uma · na arena: ficha /etc{C['0']}")
     paginar('\n'.join(out))
 
 
-class Xeque(dojo.Ganchos):
+class Shell(dojo.Ganchos):
     def path(self, cfg, fichas, n, t):
         return path_da_etapa(cfg, fichas, n) if t == 'nativo' else None
 
@@ -141,7 +123,7 @@ class Xeque(dojo.Ganchos):
         return ['mapa']
 
 
-ativar(Cultura(DATA_DIR, Xeque()))
+ativar(Cultura(DATA_DIR, Shell()))
 SETUP_PRELUDE = _arena.setup_prelude()   # o do motor + setup.sh (o teste usa pro sorteio portátil)
 CHECK_PRELUDE = _arena.check_prelude()
 
