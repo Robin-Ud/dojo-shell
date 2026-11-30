@@ -31,11 +31,10 @@ Atualizar: `dojo atualizar` (git pull do dojo e das culturas). Seus dados ficam 
 git, e nunca são tocados: histórico, configs e tema. (Instalação de antes da
 `pessoal/` migra sozinha no primeiro uso.)
 
-### Do dia só de revisão
+### Do dia é sempre revisão
 
-Por padrão o do dia pode trazer qualquer puzzle livre ou de etapa já aberta, inclusive um que
-você nunca viu. Com `{"dia": "revisao"}` no `pessoal/configs.json` ele sorteia só entre os
-que você já jogou, de todas as trilhas: revisão pura.
+O do dia (`dojo dia`, geral, ou `dojo shell dia`) sorteia só entre o que você já jogou até ontem, de
+todas as culturas: nunca traz puzzle novo. Sem nada jogado ainda, não há o que rever.
 
 ### Tema próprio
 
@@ -60,7 +59,7 @@ dojo shell curiosidade lista  # todas, • nas não vistas
 dojo shell tutor        # continua de onde parou (dojo shell tutor 7 → lição 07)
 dojo shell puzzle       # puzzle perto do seu rating; Enter pro próximo
 dojo shell puzzle p-du  # um puzzle específico
-dojo shell dia          # puzzle do dia (o mesmo o dia inteiro): livre ou de etapa aberta de qualquer trilha
+dojo shell dia          # do dia (o mesmo o dia inteiro): um que você já jogou, de qualquer trilha
 dojo shell stats        # rating, ofensiva, acerto por tema (pior primeiro)
 dojo shell lista        # tudo que existe, por dificuldade
 dojo shell rever        # últimos jogados; o número reabre a lição ou o puzzle
