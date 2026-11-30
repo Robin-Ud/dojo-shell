@@ -43,10 +43,9 @@ ponha `{"tema": "tema"}` no `pessoal/configs.json`. Rode `xeque validar` depois.
 ## Uso
 
 ```bash
-xeque              # menu: trilhas (nativo, sistema, latex), tutor, puzzle, do dia, stats, fichas, rever, curiosidade
+xeque              # menu: trilhas (nativo, sistema), tutor, puzzle, do dia, stats, fichas, rever, curiosidade
 xeque trilha       # trilha nativa: próxima lição/puzzle da sua etapa
 xeque sistema      # trilha sistema: a máquina por dentro (camadas, pastas, processos...)
-xeque latex        # trilha latex: documentos, do esqueleto ao TCC em ABNT
 xeque mapa         # a árvore desde o /, uma linha por pasta, com o que ela guarda
 xeque ficha        # leitor: retoma da primeira ficha não lida (Enter · v volta · q depois)
 xeque ficha cmd    # uma ficha (história e camadas POSIX/GNU/Mac), com pager
@@ -134,31 +133,6 @@ boot → rede → segurança → não perder nada
 
 As etapas que ainda não têm conteúdo avisam "em construção". Kernel sem landlock:
 `xeque sistema --sem-trava` roda sem a trava (por sua conta).
-
-## Trilha LaTeX
-
-Pra escrever trabalho, relatório e TCC em LaTeX aprendendo do jeito do xeque: a arena
-tem um `main.tex` (pela metade ou quebrado) e um `objetivo.pdf`, o que tem que sair.
-Você edita (`code main.tex`, `vi`, o que for) e o xeque confere compilando de verdade:
-se compila, se o texto está no PDF e se foi do jeito certo (`\section`, e não negrito
-feito à mão). Elo próprio (começa em 400); **4 puzzles diferentes limpos entre os
-últimos 6** abrem a próxima etapa:
-
-esqueleto → texto → matemática → tabelas → figuras e referências → bibliografia →
-documento grande (ABNT) → sob medida
-
-Na arena, além dos de sempre:
-
-| comando | faz |
-|---|---|
-| `compilar` | compila agora: ✓ ou o primeiro erro com o número da linha (não gasta tentativa) |
-| `ver` | abre o `objetivo.pdf` e o seu `main.pdf` (papers/evince recarregam a cada `compilar`) |
-| `code main.tex` | abre no VS Code com a sua config |
-
-Precisa do TeX Live e do poppler, que o instalador **não** põe (é grande). Sem eles a
-trilha some e o menu (1 trilhas → 3 latex) diz o comando:
-Fedora `sudo dnf install latexmk texlive-scheme-medium poppler-utils`;
-Mint/Ubuntu `sudo apt install latexmk texlive-latex-extra texlive-lang-portuguese poppler-utils`.
 
 ## Rating
 

@@ -5,7 +5,7 @@ dentro. Você resolve com comandos reais e digita `pronto` (ou `responder X`).
 
 O motor (arena, check, dicas, Elo, fichas, trilhas, menu) é o dojo, num repo à parte;
 aqui fica a cultura do shell: o PATH por etapa da trilha nativa, o mapa do sistema e os
-ganchos. Os helpers de bash do xeque moram em setup.sh, check.sh e rc.sh.
+ganchos. Os helpers de bash do xeque moram em setup.sh e rc.sh.
 """
 import os
 import shutil
@@ -62,11 +62,10 @@ def path_da_etapa(cfg: dict, fichas: list[dict], n: int) -> dict:
     return {'cmds': cmds_ate(cfg, n), 'camada': cfg['trilha'][n - 1]['camada'],
             'fichas': fichas_ate(fichas, n)}
 
-def env_arena(arena: str, ctl: str, inicio: str, trilha: bool = False, sistema: bool = False,
-              tex: bool = False) -> dict:
+def env_arena(arena: str, ctl: str, inicio: str, trilha: bool = False, sistema: bool = False) -> dict:
     """A assinatura antiga do xeque, por cima da do motor (bin, trava, trilha)."""
     return _arena.env_arena(arena, ctl, inicio, trilha, sistema,
-                            'latex' if tex else 'sistema' if sistema else 'nativo' if trilha else None)
+                            'sistema' if sistema else 'nativo' if trilha else None)
 
 
 # --- mapa do sistema ---
@@ -104,11 +103,6 @@ def tela_mapa(fichas_s: list[dict], sistema: list[dict], cfg: dict) -> None:
     paginar('\n'.join(out))
 
 
-SEM_TEX = (f"{C['y']}a trilha latex precisa do TeX Live (latexmk) e do poppler (pdftotext){C['0']}\n"
-           f"  Fedora:       {C['cy']}sudo dnf install latexmk texlive-scheme-medium poppler-utils{C['0']}\n"
-           f"  Mint/Ubuntu:  {C['cy']}sudo apt install latexmk texlive-latex-extra texlive-lang-portuguese poppler-utils{C['0']}")
-
-
 class Xeque(dojo.Ganchos):
     def path(self, cfg, fichas, n, t):
         return path_da_etapa(cfg, fichas, n) if t == 'nativo' else None
@@ -126,12 +120,6 @@ class Xeque(dojo.Ganchos):
 
     def linha_stats(self, t, n, cfg):
         return f"  {C['d']}PATH: {' '.join(cmds_ate(cfg, n))}{C['0']}" if t == 'nativo' else None
-
-    def vazia(self, t):
-        if t != 'latex':
-            return False
-        print(SEM_TEX)
-        return True
 
     def pos_acerto(self, it, modo, tentativa):
         # na trilha sistema, escrever o mecanismo é o que fixa (o tutor lê no tentativas.jsonl)

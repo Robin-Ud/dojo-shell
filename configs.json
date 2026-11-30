@@ -8,11 +8,7 @@
        "etapas": "trilha", "desbloqueio": "desbloqueio", "largura_id": 10,
        "sobre": "o shell de qualquer máquina, só com os comandos que você desbloqueou"},
       {"id": "sistema", "itens": "sistema", "fichas": "fichas_sistema", "trava": true,
-       "sobre": "a máquina por dentro: camadas, pastas, processos, boot, rede · `xeque mapa`"},
-      {"id": "latex", "itens": "latex", "fichas": "fichas_latex", "env": {"XEQUE_TEX": "1"},
-       "casa": true, "referencia": "diff", "rodape": " · compilar · ver", "some_vazia": true,
-       "fichas_papel": true, "vazia_curta": "precisa do TeX Live (latexmk)",
-       "sobre": "documentos: compilar, seções, matemática, tabelas, ABNT"}
+       "sobre": "a máquina por dentro: camadas, pastas, processos, boot, rede · `xeque mapa`"}
     ]
   },
   "licoes": "licoes.md",
@@ -36,10 +32,6 @@
   "rating_inicial_sistema": 400,
   "desbloqueio_sistema": {"limpos": 4, "janela": 6},
   "desbloqueio": {"limpos": 5, "janela": 7},
-  "latex": "latex.md",
-  "fichas_latex": "fichas_latex.md",
-  "rating_inicial_latex": 400,
-  "desbloqueio_latex": {"limpos": 4, "janela": 6},
   "sempre": ["clear"],
   "trilha": [
     {"nome": "andar", "camada": "busybox", "cmds": ["ls", "mkdir", "touch", "cat"]},
@@ -69,15 +61,5 @@
     {"nome": "rede", "sobre": "interfaces, rotas, portas e o caminho de um nome até o IP"},
     {"nome": "segurança", "sobre": "portas expostas, firewall, SSH, quem vira root, SELinux × AppArmor"},
     {"nome": "não perder nada", "sobre": "backup: o que guardar, onde e como"}
-  ],
-  "trilha_latex": [
-    {"nome": "esqueleto", "sobre": "compilar, documentclass, preâmbulo, parágrafo, os caracteres especiais, seções e sumário"},
-    {"nome": "texto", "sobre": "ênfase, listas, aspas, travessão, espaços e quebras, título e autor"},
-    {"nome": "matemática", "sobre": "inline e display, frações, índices, somatório, align, amsmath"},
-    {"nome": "tabelas", "sobre": "tabular, booktabs, números alinhados e unidades com siunitx"},
-    {"nome": "figuras e referências", "sobre": "graphicx, floats, legenda, label e ref"},
-    {"nome": "bibliografia", "sobre": "biblatex, biber e um .bib saído do Zotero"},
-    {"nome": "documento grande", "sobre": "input, capítulos, abntex2: capa, resumo e normas ABNT"},
-    {"nome": "sob medida", "sobre": "comandos próprios, tikz e slides com beamer"}
   ]
 }

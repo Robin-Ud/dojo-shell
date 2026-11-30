@@ -23,11 +23,3 @@ gera_gastos() {  # ARQ N SEMENTE → id,morador,categoria,valor,data (as contas 
       v=(ca=="mercado")? int(rnd()*450)/10 : int(rnd()*120)/10;
       d=strftime("%Y-%m-%d", t0+int(rnd()*20)*86400);
       printf "G%03d,%s,%s,%.1f,%s\n", i,mo,ca,v,d }}' > "$1"; }
-# trilha latex: o .tex do objetivo vem pelo stdin e vira objetivo.pdf na arena. Compila
-# numa pasta fora dela, pra o fonte do objetivo (que é a resposta) não ficar à vista.
-alvo() {
-  local d; d=$(mktemp -d)
-  cat > "$d/objetivo.tex"
-  (cd "$d" && latexmk -pdf -interaction=nonstopmode -halt-on-error objetivo.tex >/dev/null 2>&1) \
-    || { grep -m1 -A2 '^!' "$d/objetivo.log" >&2; rm -rf "$d"; return 1; }
-  cp "$d/objetivo.pdf" .; rm -rf "$d"; }

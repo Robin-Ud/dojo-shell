@@ -2,7 +2,7 @@
 # Teste isolado em /tmp — o historico.csv real não é tocado.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TEST_DIR="$(mktemp -d /tmp/xeque_test.XXXXXX)"
-cp "$SCRIPT_DIR"/{xeque.py,configs.json,setup.sh,check.sh,rc.sh,licoes.md,puzzles.md,nativo.md,fichas.md,sistema.md,fichas_sistema.md,latex.md,fichas_latex.md,curiosidades.md} "$TEST_DIR/"
+cp "$SCRIPT_DIR"/{xeque.py,configs.json,setup.sh,rc.sh,licoes.md,puzzles.md,nativo.md,fichas.md,sistema.md,fichas_sistema.md,curiosidades.md} "$TEST_DIR/"
 # o motor: o mesmo que o xeque.sh usa; o ponteiro do tutor fica no teste, não no ~/.local/state real
 export DOJO_DIR="${DOJO_DIR:-$HOME/.local/share/dojo}" DOJO_ESTADO="$TEST_DIR/estado"
 cd "$TEST_DIR" || exit 1
@@ -108,19 +108,19 @@ tail -1 pessoal/historico.csv | grep -q ',nativo,n1-p1,300,ok,' && ok "reset fun
 python3 -c '
 import json, xeque as x; from datetime import date
 c = json.load(open("configs.json")); nat = x.parse_itens("nativo.md"); ps = x.parse_itens("puzzles.md")
-lat = x.parse_itens("latex.md"); hoje = date(2026, 3, 10)
+hoje = date(2026, 3, 10)
 ids = [p["id"] for p in x.puzzles_da_etapa(nat, 1)]
 h = lambda i, dia: {"modo": "nativo-dia", "id": i, "resultado": "ok", "rating_depois": "1", "data_hora": dia + "T09:00:00"}
-pool = x.pool_do_dia(ps, {"nativo": nat, "latex": lat}, [], c, hoje)
+pool = x.pool_do_dia(ps, {"nativo": nat}, [], c, hoje)
 assert all(t == "livre" for p, t, n in pool[:len(ps)]) and len([1 for p, t, n in pool if t == "livre"]) == len(ps)
-assert {(t, p["etapa"]) for p, t, n in pool if t != "livre"} == {("nativo", 1), ("latex", 1)}
+assert {(t, p["etapa"]) for p, t, n in pool if t != "livre"} == {("nativo", 1)}
 assert all(p["rating"] for p, t, n in pool)                                  # lição não cai
 ontem = x.pool_do_dia(ps, {"nativo": nat}, [h(i, "2026-03-09") for i in ids[:5]], c, hoje)
 assert any(p["etapa"] == 2 for p, t, n in ontem if t == "nativo")            # o do dia conta pro desbloqueio
 mesmo_dia = x.pool_do_dia(ps, {"nativo": nat}, [h(i, "2026-03-10") for i in ids[:5]], c, hoje)
 assert not any(p["etapa"] == 2 for p, t, n in mesmo_dia if t == "nativo")   # desbloquear hoje não troca o de hoje
 assert x.puzzle_do_dia(pool, hoje) == x.puzzle_do_dia(pool, hoje)
-assert x.categoria("latex-dia") == "latex" and x.categoria("dia") == "livre"
+assert x.categoria("sistema-dia") == "sistema" and x.categoria("dia") == "livre"
 assert x.comando_de("nativo-dia", "n1-p1") == "xeque trilha n1-p1" and x.comando_de("dia", "p-du") == "xeque puzzle p-du"
 assert x.e_dia("sistema-dia") and x.e_dia("dia") and not x.e_dia("nativo")
 ' && ok "do dia: livres + etapas abertas de cada trilha, etapa de ontem" || nok "pool_do_dia"
@@ -166,7 +166,7 @@ assert x.carregar_itens(c, "licoes") == x.parse_itens("licoes.md")   # sem tema/
 rm -rf pessoal/tema pessoal/configs.json
 
 # instalação antiga: estado solto na raiz e configs.local.json → vai tudo pra pessoal/ sem sobrescrever
-mkdir -p mig/tema && cp xeque.py configs.json setup.sh check.sh rc.sh licoes.md puzzles.md nativo.md fichas.md sistema.md fichas_sistema.md latex.md fichas_latex.md curiosidades.md mig/
+mkdir -p mig/tema && cp xeque.py configs.json setup.sh rc.sh licoes.md puzzles.md nativo.md fichas.md sistema.md fichas_sistema.md curiosidades.md mig/
 cp pessoal/historico.csv mig/ && echo cd > mig/fichas_lidas.txt
 printf '{"tema": "tema", "rating_inicial": 900}\n' > mig/configs.local.json
 mkdir -p mig/pessoal && echo ls > mig/pessoal/fichas_lidas.txt
@@ -240,24 +240,6 @@ todas = x.parse_curiosidades("curiosidades.md")
 assert x.curiosidade_do_dia(todas, set(), date(2026, 1, 1)) == x.curiosidade_do_dia(todas, set(), date(2026, 1, 1))
 assert x.curiosidade_do_dia(todas, {c["id"] for c in todas}, date.today()) is None
 ' && ok "requer esconde; sorteio estável no dia; None quando viu todas" || nok "curiosidade_do_dia / requer"
-
-echo; echo "--- 8. trilha latex: compila de verdade, Elo próprio"
-if command -v latexmk >/dev/null && command -v pdftotext >/dev/null; then
-  printf '%s\n' 'compilar' "sed -i 's/documnet/document/' main.tex" 'compilar | grep -q "✓" && echo M:""compilou' \
-    'echo M:tex=$XEQUE_TEX' '[ -f objetivo.pdf ] && [ ! -e objetivo.tex ] && echo M:""objetivo' 'pronto' \
-    | python3 xeque.py latex x1-erro > saida_l 2>&1
-  grep -q ',latex,x1-erro,300,ok,1,0,' pessoal/historico.csv && ok "compilar não gasta tentativa: x1-erro limpo" || nok "x1-erro devia ser limpo"
-  rl=$(grep ',latex,' pessoal/historico.csv | tail -1 | cut -d, -f11 | tr -d "\r")
-  [ "$rl" -gt 400 ] && ok "Elo latex separado: 400 → $rl" || nok "rating latex devia subir de 400 ($rl)"
-  grep -q 'M:compilou' saida_l && ok "compilar mostra ✓ quando compila" || nok "compilar"
-  grep -q 'M:tex=1' saida_l && ok "arena latex liga XEQUE_TEX" || nok "XEQUE_TEX"
-  printf 'pronto\n' | python3 xeque.py latex x1-porcento > saida_l2 2>&1
-  grep -q 'o PDF não mostra' saida_l2 && ok "compila mas o % cortou a frase: no_pdf reprova" || nok "no_pdf devia reprovar"
-  grep -q ',latex,x1-porcento,400,abandonou,1,0,' pessoal/historico.csv && ok "tentativa errada conta" || nok "x1-porcento abandonou"
-  grep -q 'M:objetivo' saida_l && ok "arena tem o objetivo.pdf, sem o fonte dele" || nok "objetivo.pdf/objetivo.tex na arena"
-else
-  echo "  (sem latexmk/pdftotext: pulado)"
-fi
 
 echo
 cd / && rm -rf "$TEST_DIR"

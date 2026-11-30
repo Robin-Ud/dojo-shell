@@ -17,16 +17,13 @@ xeque                 # symlink ~/.local/bin/xeque → xeque.sh (acha o dojo; ba
 ## Estrutura
 ```
 xeque.py        ← os ganchos do xeque no dojo: PATH por etapa (busybox), `xeque mapa`,
-                  anúncio de etapa, "o que estava por trás" da sistema, aviso sem TeX
-setup.sh        ← helpers do xeque pro ```setup``` (gera_*, alvo), depois dos do motor
-check.sh        ← helpers do xeque pro ```check``` (os do latex), depois dos do motor
-rc.sh           ← funções do xeque no bash da arena (compilar, ver, code), depois das do motor
+                  anúncio de etapa, "o que estava por trás" da sistema
+setup.sh        ← helpers do xeque pro ```setup``` (gera_*), depois dos do motor
+rc.sh           ← funções do xeque no bash da arena (hoje só o cabeçalho), depois das do motor
 licoes.md       ← tutor (livre), ordem = ordem do arquivo
 puzzles.md      ← puzzles (livre), `## id · rating · título`
 nativo.md       ← trilha (nativo): lições e puzzles com `> etapa: N`
 sistema.md      ← trilha sistema: igual, + `> tipo:`, `> requer:`, `> sem:`
-latex.md        ← trilha latex: igual à sistema (`> tipo: fazer | arrumar`, `> requer: latexmk, pdftotext`)
-fichas_latex.md ← `## nome · ano`; linhas `núcleo`/`pacote`/`classe` (de onde vem) + `cuidado`
 fichas_sistema.md ← fichas de pasta (`## /etc`), arquivo e conceito; viram o `xeque mapa`
 fichas.md       ← `## cmd · ano`, `> etapa: N`, `> resumo:`: história + camadas + cuidado
 curiosidades.md ← `## id · onde · título`, `> tente:` (obrigatório), `> requer:`; sem rating, uma por dia (item 8 do menu)
@@ -56,7 +53,7 @@ inteiras antes da arena — a ficha trava só o item que aponta pra ela, `ler_an
 (SETUP_PRELUDE do dojo) e `gera_estacao`, `gera_gastos` (base), `gera_amostras` (tema agro
 do Matheus) e `alvo` (setup.sh). Check tem `resp`, `resp_num`,
 `resp_arquivo`, `em`, `existe`, `sumiu`, `nenhum`, `usou`, `intacto`,
-`intacto_exceto`, `falha` (CHECK_PRELUDE do dojo; os do latex no check.sh); `$ORIG` = cópia intocada pós-setup.
+`intacto_exceto`, `falha` (CHECK_PRELUDE do dojo); `$ORIG` = cópia intocada pós-setup.
 Item é pergunta se o check chama `resp*`. Resposta certa no conteúdo e errada só
 no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 =
 "quase", que não gasta tentativa.
@@ -86,8 +83,8 @@ no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 
   o pessoal/configs.json (é o que o `xeque_test.sh` faz) e com ele (o tema mesclado).
 - Commit com o e-mail noreply do GitHub (configurado no repo), nunca o gmail.
   Padrão de mensagem no `~/.claude/CLAUDE.md` (Conventional Commits). Escopos:
-  `arena`, `check`, `rating`, `trilha`, `sistema`, `latex`, `curiosidades`, `fichas`, `menu`,
-  `instalador`, `readme`; conteúdo é `content(nativo|puzzles|licoes|sistema|latex|fichas|curiosidades)`.
+  `arena`, `check`, `rating`, `trilha`, `sistema`, `curiosidades`, `fichas`, `menu`,
+  `instalador`, `readme`; conteúdo é `content(nativo|puzzles|licoes|sistema|fichas|curiosidades)`.
   O `git log --oneline` é o changelog que o `xeque atualizar` mostra pros amigos.
 - HOME=arena dentro do shell; XDG_* continuam na home real (nvim/bat com config).
 - `ctl/tutor` existe → o Claude ajudou no meio; conta como +1 dica.
@@ -146,27 +143,6 @@ no formato (acento/espaço em `resp`, unidade em `resp_num`: `7.3mm`) sai com 3 
 - Pesquisa que embasou as etapas (fora do git): `pessoal/pesquisa/Trilha sistema do xeque/`.
 
 ## Trilha latex
-- Categoria `latex` (modos `latex`, `latex-licao`), Elo próprio, etapas em `trilha_latex`,
-  desbloqueio em `desbloqueio_latex`. Sem trava nem PATH cortado: o shell é o normal.
-- `env_arena(tex=True)` liga `$XEQUE_TEX` (o RC define `compilar`, `ver`, `code`) e `$XEQUE_CASA`
-  (leitor de PDF e VS Code abrem com a home real; senão o code criaria `.vscode` na arena).
-- Setup: `alvo <<'EOF' … EOF` compila o objetivo **fora** da arena e deixa só `objetivo.pdf`.
-- Referência: quem joga não vê o script da solução (`cat > main.tex`, `sed -i`), e sim o que
-  muda no arquivo: `solucao_diff` roda a solução numa cópia do orig e mostra as linhas trocadas
-  (no fim e no `desisto`). A solução pode ser o jeito mais curto de chegar no arquivo final.
-- Check: `compila` primeiro (`latexmk -g`, falha com a linha `main.tex:N:` do log; define
-  `$PDF $LOG $AUX $FLS`), aí `no_pdf`/`fora_do_pdf` (pdftotext numa linha, em NFC com o ı+acento virando í, sem
-  ligadura, e hífen entre letras ignorado dos dois lados: "sexta-" na quebra pode ser hífen de verdade), `usou_tex`/`nao_usou_tex` (regex no .tex sem `%`), `secao section "T" [sem]`
-  (o `\contentsline` do .aux, que sai em UTF-8 puro), `paragrafos N`, `papel a4|letter`,
-  `carregou ARQ` (o .fls, que não quebra linha como o .log), `sem_aviso [regex]`.
-- `fonte "trecho" italico|negrito|reto`: a família de cada pedaço no `pdftohtml -xml` (CMTI = itálico,
-  CMBX = negrito); junta os pedaços colados e recompõe o acento (o pdftohtml corta em "hortel˜" + "a").
-  Item que usa leva `pdftohtml` no `> requer:`. Serve pra conferir ênfase pelo efeito.
-- Ficha latex: além de resumo e `cuidado`, `> papel: base | uso` (base = o mecanismo, pra entender;
-  uso = o que vai no arquivo de verdade) e uma linha `exemplo` de relatório, TCC ou artigo. O `validar`
-  cobra os dois. A etiqueta aparece no topo da lição e no cabeçalho da ficha.
-- O TeX Live do Fedora já sai em A4: puzzle de papel começa com `letterpaper` explícito.
-- Conferir pelo efeito (PDF, .aux) e pelo jeito (`usou_tex`) juntos: só o PDF deixa passar
-  negrito fingindo de seção; só o .tex deixa passar o que não compila.
+Saiu do xeque: virou a cultura própria `~/deving/estudos/dojo-latex` (`dojo latex`).
 
 @pessoal/CLAUDE.md
