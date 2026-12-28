@@ -22,14 +22,36 @@ BUSYBOX = shutil.which('busybox')
 
 # --- trilha nativa: o PATH da etapa ---
 
+def _eh_nixos() -> bool:
+    return os.path.exists('/etc/NIXOS') or os.path.isdir('/run/current-system/sw')
+
+def msg_busybox() -> str:
+    """Mensagem de busybox ausente, com o caminho de instalação do ambiente detectado."""
+    cab = 'a trilha precisa do busybox e ele não está no PATH.\n'
+    if _eh_nixos():
+        return cab + (
+            '  NixOS: adicione `pkgs.busybox` em environment.systemPackages\n'
+            '         (/etc/nixos/configuration.nix) e rode: sudo nixos-rebuild switch\n'
+            '  sem rebuild, só desta vez: nix-shell -p busybox --run dojo')
+    cmds = {
+        'apt': 'sudo apt install busybox',
+        'dnf': 'sudo dnf install busybox',
+        'pacman': 'sudo pacman -S busybox',
+        'zypper': 'sudo zypper install busybox',
+        'apk': 'sudo apk add busybox',
+        'nix': 'nix profile install nixpkgs#busybox',
+    }
+    achados = [cmds[g] for g in cmds if shutil.which(g)]
+    if not achados:
+        return cab + '  instale o pacote `busybox` com o gerenciador da sua distro.'
+    return cab + '  instale com: ' + '\n          ou: '.join(achados)
+
 def montar_bin(bindir: str, cmds: list[str], camada: str) -> None:
     """O PATH da trilha: um link por comando desbloqueado. Camada busybox → tudo
     aponta pro busybox (ele vê pelo nome com que foi chamado); gnu → o programa do
     sistema, nunca o que está em ~/.local ou ~/.cargo."""
     if camada == 'busybox' and not BUSYBOX:
-        gerente = next((g for g in ('apt', 'dnf', 'pacman', 'zypper') if shutil.which(g)), 'apt')
-        verbo = '-S' if gerente == 'pacman' else 'install'
-        raise RuntimeError(f'a trilha precisa do busybox: sudo {gerente} {verbo} busybox')
+        raise RuntimeError(msg_busybox())
     os.makedirs(bindir)
     for c in cmds:
         alvo = BUSYBOX if camada == 'busybox' else shutil.which(c, path='/usr/bin:/bin:/usr/sbin:/sbin')
